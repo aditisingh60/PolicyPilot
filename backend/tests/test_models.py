@@ -7,10 +7,20 @@ from app.models.query import Citation, QueryRequest
 from app.services.evaluator import is_chunk_relevant
 
 
-def test_settings_cors_parsing() -> None:
-    """Comma-separated CORS_ORIGINS string parses cleanly into a list."""
+def test_settings_cors_parsing(monkeypatch) -> None:
+    """Comma-separated CORS_ORIGINS from kwargs and OS env parses cleanly into a list."""
     settings = Settings(cors_origins="http://localhost:5173, https://example.com")
     assert settings.cors_origins == ["http://localhost:5173", "https://example.com"]
+
+    monkeypatch.setenv(
+        "CORS_ORIGINS",
+        "https://policypilot-eight.vercel.app,https://policypilot-aditisingh60s-projects.vercel.app",
+    )
+    env_settings = Settings()
+    assert env_settings.cors_origins == [
+        "https://policypilot-eight.vercel.app",
+        "https://policypilot-aditisingh60s-projects.vercel.app",
+    ]
 
 
 def test_settings_gemini_placeholder_detection() -> None:
