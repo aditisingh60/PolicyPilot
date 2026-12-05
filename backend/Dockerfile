@@ -9,6 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OMP_NUM_THREADS=1 \
     MKL_NUM_THREADS=1 \
     MALLOC_ARENA_MAX=2 \
+    EMBEDDING_BACKEND=onnx \
     ENVIRONMENT=production \
     DEBUG=false
 
@@ -25,8 +26,8 @@ RUN pip install --upgrade pip \
     && pip install --index-url https://download.pytorch.org/whl/cpu torch \
     && pip install -r requirements.txt
 
-# Pre-cache Sentence Transformers embedding model in image for fast, reliable cold starts
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2', device='cpu')"
+# Pre-cache lightweight ONNX MiniLM-L6-v2 model in image for sub-512MB runtime memory & fast cold starts
+RUN python -c "from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2; ONNXMiniLM_L6_V2()._download_model_if_not_exists()"
 
 # Copy application source, evaluation assets, and bundled reference policy PDF
 COPY app ./app

@@ -21,6 +21,7 @@ from app.utils.text_utils import clean_block_lines, normalize_whitespace
 logger = get_logger("pdf_extractor")
 
 _FOOTER_PAGE_RE = re.compile(r"^(?:page\s*)?\d+(?:\s*of\s*\d+)?$", re.IGNORECASE)
+_TEXT_DICT_FLAGS = pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES
 _NUMBERED_HEADING_RE = re.compile(
     r"^(?:\d+(?:\.\d+)*\.?\s+[A-Z][\w\s,&\-–/():]+|"
     r"Part\s+\d+\s*:.*|"
@@ -160,6 +161,7 @@ class PDFExtractorService:
             )
         finally:
             doc.close()
+            pymupdf.TOOLS.store_shrink(100)
 
     def extract_pages(self, pdf_path: Path, document_id: str) -> List[ExtractedPage]:
         """Extract ordered ExtractedPage objects from a PDF file."""
@@ -186,7 +188,7 @@ class PDFExtractorService:
         size_weights: Counter[float] = Counter()
         sample_pages = min(len(doc), 15)
         for idx in range(sample_pages):
-            page_dict = doc[idx].get_text("dict")
+            page_dict = doc[idx].get_text("dict", flags=_TEXT_DICT_FLAGS)
             for block in page_dict.get("blocks", []):
                 if block.get("type") != 0:
                     continue
@@ -213,7 +215,7 @@ class PDFExtractorService:
     ) -> Tuple[ExtractedPage, str]:
         """Extract headings and paragraphs for a single PDF page."""
         page_height = float(page.rect.height or 792.0)
-        page_dict = page.get_text("dict", sort=True)
+        page_dict = page.get_text("dict", flags=_TEXT_DICT_FLAGS, sort=True)
         blocks = page_dict.get("blocks", [])
 
         page_headings: List[str] = []

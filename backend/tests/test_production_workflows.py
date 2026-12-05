@@ -248,3 +248,36 @@ def test_production_frontend_url_cors_and_degraded_health(tmp_path: Path) -> Non
     assert res.status_code == 200
     assert res.json()["status"] == "degraded"
     assert res.headers.get("access-control-allow-origin") == "https://policypilot-demo.vercel.app"
+
+    # Verify Vercel deployment-specific subdomain preflight passes CORS regex
+    preview_origin = "https://policypilot-3ucl3h260-aditisingh60s-projects.vercel.app"
+    preflight = client.options(
+        "/api/documents/NIST.AI.100-1/index",
+        headers={
+            "Origin": preview_origin,
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers.get("access-control-allow-origin") == preview_origin
+
+
+def test_onnx_embedding_backend_normalized_384d() -> None:
+    """ONNX low-memory embedding backend produces L2-normalized 384-d vectors."""
+    import math
+    from app.services.embedder import EmbeddingService
+
+    embedder = EmbeddingService(Settings(embedding_backend="onnx"))
+    assert embedder.embedding_dimension == 384
+    vectors = embedder.embed_texts(
+        [
+            "Govern, Map, Measure, and Manage compose the AI RMF Core.",
+            "Organizations should establish risk tolerance levels.",
+        ],
+        batch_size=8,
+        normalize=True,
+    )
+    assert len(vectors) == 2
+    assert len(vectors[0]) == 384
+    norm = math.sqrt(sum(v * v for v in vectors[0]))
+    assert abs(norm - 1.0) < 1e-4

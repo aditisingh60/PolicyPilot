@@ -1,5 +1,6 @@
 """Document upload, extraction, chunking, retrieval, and deletion endpoints."""
 
+import gc
 import hashlib
 import re
 import uuid
@@ -188,11 +189,16 @@ async def upload_document(
 
     chunker = ChunkerService(settings)
     chunks = chunker.chunk_pages(extraction.pages, strategy=strategy)
+    doc_title = extraction.title
+    total_pages = extraction.total_pages
+    empty_pages = list(extraction.empty_pages)
+    del extraction
+    gc.collect()
     if not chunks:
         saved_path.unlink(missing_ok=True)
         raise ValidationDomainError(
             f"No indexable text chunks could be extracted from '{original_name}'.",
-            details={"filename": original_name, "total_pages": extraction.total_pages},
+            details={"filename": original_name, "total_pages": total_pages},
         )
 
     embedder = EmbeddingService(settings)
@@ -206,9 +212,9 @@ async def upload_document(
         document_id=document_id,
         document_name=original_name,
         filename=original_name,
-        title=extraction.title or Path(original_name).stem,
-        total_pages=extraction.total_pages,
-        page_count=extraction.total_pages,
+        title=doc_title or Path(original_name).stem,
+        total_pages=total_pages,
+        page_count=total_pages,
         file_size_bytes=len(raw_bytes),
         status="indexed",
         chunk_count=indexed_count,
@@ -221,9 +227,9 @@ async def upload_document(
     return DocumentUploadResponse(
         document=metadata,
         chunk_count=indexed_count,
-        empty_pages=extraction.empty_pages,
+        empty_pages=empty_pages,
         message=(
-            f"Successfully extracted {extraction.total_pages} page(s) and indexed "
+            f"Successfully extracted {total_pages} page(s) and indexed "
             f"{indexed_count} chunks using '{strategy.value}'."
         ),
     )
@@ -283,6 +289,11 @@ def index_existing_document(
     )
     chunker = ChunkerService(settings)
     chunks = chunker.chunk_pages(extraction.pages, strategy=strategy)
+    doc_title = extraction.title
+    total_pages = extraction.total_pages
+    empty_pages = list(extraction.empty_pages)
+    del extraction
+    gc.collect()
     if not chunks:
         raise ValidationDomainError(
             f"No indexable text chunks could be extracted from '{target.name}'."
@@ -298,9 +309,9 @@ def index_existing_document(
         document_id=document_id,
         document_name=target.name,
         filename=target.name,
-        title=extraction.title or target.stem,
-        total_pages=extraction.total_pages,
-        page_count=extraction.total_pages,
+        title=doc_title or target.stem,
+        total_pages=total_pages,
+        page_count=total_pages,
         file_size_bytes=target.stat().st_size,
         status="indexed",
         chunk_count=indexed_count,
@@ -311,7 +322,7 @@ def index_existing_document(
     return DocumentUploadResponse(
         document=metadata,
         chunk_count=indexed_count,
-        empty_pages=extraction.empty_pages,
+        empty_pages=empty_pages,
         message=f"Indexed '{target.name}' ({indexed_count} chunks via '{strategy.value}').",
     )
 

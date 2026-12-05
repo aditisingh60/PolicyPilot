@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     embedding_model_name: str = Field(
         default="sentence-transformers/all-MiniLM-L6-v2"
     )
+    embedding_backend: str = Field(default="auto")
 
     # Vector store & file paths
     chroma_persist_directory: str = Field(
