@@ -32,4 +32,4 @@ services:
       - key: FRONTEND_URL
         sync: false
       - key: CORS_ORIGINS
-        value: https://policypilot.vercel.app
+        value: https://policypilot-eight.vercel.app,https://policypilot-aditisingh60s-projects.vercel.app

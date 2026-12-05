@@ -264,9 +264,10 @@ Interactive OpenAPI/Swagger docs are available at `/docs` on the running backend
 
 ## 15. Deployment Instructions & Links
 
-> **Deployment Status:** Production configurations ([Dockerfile](file:///Users/aditisingh1619/Desktop/PolicyPilot/backend/Dockerfile), [render.yaml](file:///Users/aditisingh1619/Desktop/PolicyPilot/render.yaml), [vercel.json](file:///Users/aditisingh1619/Desktop/PolicyPilot/frontend/vercel.json)) are prepared and verified locally. Live cloud deployment requires your GitHub push plus Render and Vercel logins/keys:
-> - **Frontend (Vercel):** *Pending manual deploy*
-> - **Backend (Render):** *Pending manual deploy*
+> **Deployment Status:**
+> - **Frontend (Vercel — LIVE):** https://policypilot-eight.vercel.app
+> - **Backend (Render):** Ready via [`render.yaml`](render.yaml) + [`backend/Dockerfile`](backend/Dockerfile) (*one-click Blueprint link below; requires your Render login + `GEMINI_API_KEY`*)
+> - **One-Click Render Deploy:** https://render.com/deploy?repo=https://github.com/aditisingh60/PolicyPilot
 
 ### Step 1: Push / Clone from GitHub
 ```bash
