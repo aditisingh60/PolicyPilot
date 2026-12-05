@@ -1,0 +1,4 @@
+retrieval_mode,chunking_strategy,recall_at_3,recall_at_5,mrr,hits_at_3,hits_at_5,answerable_questions_evaluated
+semantic,section_aware,0.8235,0.9412,0.8235,14,16,17
+filtered_semantic,section_aware,0.9412,1.0,0.9265,16,17,17
+hybrid,section_aware,1.0,1.0,0.9314,17,17,17

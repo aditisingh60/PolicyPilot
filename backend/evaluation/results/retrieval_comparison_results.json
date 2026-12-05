@@ -1,0 +1,528 @@
+{
+  "benchmark_name": "PolicyPilot Retrieval Mode Comparison",
+  "generated_at_utc": "2026-12-05T11:27:43.460605+00:00",
+  "document_filename": "NIST.AI.100-1.pdf",
+  "chunking_strategy": "section_aware",
+  "total_chunks": 54,
+  "top_k": 5,
+  "modes": [
+    {
+      "retrieval_mode": "semantic",
+      "chunking_strategy": "section_aware",
+      "recall_at_3": 0.8235,
+      "recall_at_5": 0.9412,
+      "mrr": 0.8235,
+      "hits_at_3": 14,
+      "hits_at_5": 16,
+      "answerable_questions_evaluated": 17
+    },
+    {
+      "retrieval_mode": "filtered_semantic",
+      "chunking_strategy": "section_aware",
+      "recall_at_3": 0.9412,
+      "recall_at_5": 1.0,
+      "mrr": 0.9265,
+      "hits_at_3": 16,
+      "hits_at_5": 17,
+      "answerable_questions_evaluated": 17
+    },
+    {
+      "retrieval_mode": "hybrid",
+      "chunking_strategy": "section_aware",
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 0.9314,
+      "hits_at_3": 17,
+      "hits_at_5": 17,
+      "answerable_questions_evaluated": 17
+    }
+  ],
+  "per_question_results": {
+    "semantic": [
+      {
+        "question_id": "Q01",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 4,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.711939
+      },
+      {
+        "question_id": "Q02",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0033",
+        "top_score": 0.679947
+      },
+      {
+        "question_id": "Q03",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 2,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0028",
+        "top_score": 0.697052
+      },
+      {
+        "question_id": "Q04",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0045",
+        "top_score": 0.700388
+      },
+      {
+        "question_id": "Q05",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 4,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0049",
+        "top_score": 0.484019
+      },
+      {
+        "question_id": "Q06",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0027",
+        "top_score": 0.74405
+      },
+      {
+        "question_id": "Q07",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0021",
+        "top_score": 0.562836
+      },
+      {
+        "question_id": "Q08",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0020",
+        "top_score": 0.761782
+      },
+      {
+        "question_id": "Q09",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0033",
+        "top_score": 0.683676
+      },
+      {
+        "question_id": "Q10",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0036",
+        "top_score": 0.507172
+      },
+      {
+        "question_id": "Q11",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0030",
+        "top_score": 0.641406
+      },
+      {
+        "question_id": "Q12",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0018",
+        "top_score": 0.679737
+      },
+      {
+        "question_id": "Q13",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0019",
+        "top_score": 0.621452
+      },
+      {
+        "question_id": "Q14",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0003",
+        "top_score": 0.675577
+      },
+      {
+        "question_id": "Q15",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0021",
+        "top_score": 0.675856
+      },
+      {
+        "question_id": "Q16",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0031",
+        "top_score": 0.621859
+      },
+      {
+        "question_id": "Q17",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0054",
+        "top_score": 0.567079
+      },
+      {
+        "question_id": "Q18",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.512958
+      },
+      {
+        "question_id": "Q19",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0048",
+        "top_score": 0.496049
+      },
+      {
+        "question_id": "Q20",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.548586
+      }
+    ],
+    "filtered_semantic": [
+      {
+        "question_id": "Q01",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 4,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.711939
+      },
+      {
+        "question_id": "Q02",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0033",
+        "top_score": 0.679947
+      },
+      {
+        "question_id": "Q03",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 2,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0028",
+        "top_score": 0.697052
+      },
+      {
+        "question_id": "Q04",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0045",
+        "top_score": 0.700388
+      },
+      {
+        "question_id": "Q05",
+        "question_type": "direct_factual",
+        "section_filter_applied": "Govern",
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0036",
+        "top_score": 0.467022
+      },
+      {
+        "question_id": "Q06",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": "3.3",
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0027",
+        "top_score": 0.74405
+      },
+      {
+        "question_id": "Q07",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0021",
+        "top_score": 0.562836
+      },
+      {
+        "question_id": "Q08",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": "1.2.4",
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0020",
+        "top_score": 0.761782
+      },
+      {
+        "question_id": "Q09",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0033",
+        "top_score": 0.683676
+      },
+      {
+        "question_id": "Q10",
+        "question_type": "conditional_exception",
+        "section_filter_applied": "1.2.3",
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0019",
+        "top_score": 0.472612
+      },
+      {
+        "question_id": "Q11",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0030",
+        "top_score": 0.641406
+      },
+      {
+        "question_id": "Q12",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0018",
+        "top_score": 0.679737
+      },
+      {
+        "question_id": "Q13",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0019",
+        "top_score": 0.621452
+      },
+      {
+        "question_id": "Q14",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0003",
+        "top_score": 0.675577
+      },
+      {
+        "question_id": "Q15",
+        "question_type": "numerical",
+        "section_filter_applied": "2",
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0021",
+        "top_score": 0.675856
+      },
+      {
+        "question_id": "Q16",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0031",
+        "top_score": 0.621859
+      },
+      {
+        "question_id": "Q17",
+        "question_type": "numerical",
+        "section_filter_applied": "Appendix D",
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0054",
+        "top_score": 0.567079
+      },
+      {
+        "question_id": "Q18",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.512958
+      },
+      {
+        "question_id": "Q19",
+        "question_type": "unanswerable",
+        "section_filter_applied": "Govern",
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0036",
+        "top_score": 0.483225
+      },
+      {
+        "question_id": "Q20",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.548586
+      }
+    ],
+    "hybrid": [
+      {
+        "question_id": "Q01",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 3,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q02",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0033",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q03",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0029",
+        "top_score": 0.990323
+      },
+      {
+        "question_id": "Q04",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0045",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q05",
+        "question_type": "direct_factual",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0036",
+        "top_score": 0.971875
+      },
+      {
+        "question_id": "Q06",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0027",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q07",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0021",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q08",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0020",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q09",
+        "question_type": "multi_paragraph",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0033",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q10",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 2,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0026",
+        "top_score": 0.915493
+      },
+      {
+        "question_id": "Q11",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0030",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q12",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0018",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q13",
+        "question_type": "conditional_exception",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0019",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q14",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0003",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q15",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0021",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q16",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0031",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q17",
+        "question_type": "numerical",
+        "section_filter_applied": null,
+        "first_relevant_rank": 1,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0054",
+        "top_score": 1.0
+      },
+      {
+        "question_id": "Q18",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.993548
+      },
+      {
+        "question_id": "Q19",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0034",
+        "top_score": 0.963077
+      },
+      {
+        "question_id": "Q20",
+        "question_type": "unanswerable",
+        "section_filter_applied": null,
+        "first_relevant_rank": null,
+        "top_chunk_id": "NIST.AI.100-1__section_aware__0012",
+        "top_score": 0.98125
+      }
+    ]
+  }
+}

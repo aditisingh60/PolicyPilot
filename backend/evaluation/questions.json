@@ -1,0 +1,190 @@
+{
+  "dataset_name": "PolicyPilot NIST AI RMF 1.0 Evaluation Benchmark",
+  "document_title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+  "document_filename": "NIST.AI.100-1.pdf",
+  "source_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+  "verified_date": "2026-12-05",
+  "total_pages": 48,
+  "questions": [
+    {
+      "question_id": "Q01",
+      "question": "Which public law directed NIST to develop the AI RMF, and what is the Framework's primary goal?",
+      "expected_answer": "The AI RMF was directed by the National Artificial Intelligence Initiative Act of 2020 (P.L. 116-283). Its goal is to offer a voluntary, rights-preserving, non-sector-specific, and use-case agnostic resource to organizations designing, developing, deploying, or using AI systems to help manage AI risks and promote trustworthy and responsible development and use of AI systems.",
+      "expected_source_page": 7,
+      "expected_section": "Executive Summary",
+      "relevant_source_paragraph": "As directed by the National Artificial Intelligence Initiative Act of 2020 (P.L. 116-283), the goal of the AI RMF is to offer a resource to the organizations designing, developing, deploying, or using AI systems to help manage the many risks of AI and promote trustworthy and responsible development and use of AI systems. The Framework is intended to be voluntary, rights-preserving, non-sector-specific, and use-case agnostic, providing flexibility to organizations of all sizes and in all sectors and throughout society to implement the approaches in the Framework.",
+      "question_type": "direct_factual"
+    },
+    {
+      "question_id": "Q02",
+      "question": "What are the four high-level functions that compose the AI RMF Core, and do their actions constitute a checklist or ordered set of steps?",
+      "expected_answer": "The AI RMF Core is composed of four functions: GOVERN, MAP, MEASURE, and MANAGE. Their actions do not constitute a checklist, nor are they necessarily an ordered set of steps.",
+      "expected_source_page": 25,
+      "expected_section": "Part 2: Core and Profiles – 5. AI RMF Core",
+      "relevant_source_paragraph": "The AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems. As illustrated in Figure 5, the Core is composed of four functions: GOVERN, MAP, MEASURE, and MANAGE. Each of these high-level functions is broken down into categories and subcategories. Categories and subcategories are subdivided into specific actions and outcomes. Actions do not constitute a checklist, nor are they necessarily an ordered set of steps.",
+      "question_type": "direct_factual"
+    },
+    {
+      "question_id": "Q03",
+      "question": "How do transparency, explainability, and interpretability differ in the questions they answer about an AI system?",
+      "expected_answer": "Transparency answers 'what happened' in the system, explainability answers 'how' a decision was made in the system, and interpretability answers 'why' a decision was made by the system along with its meaning or context to the user.",
+      "expected_source_page": 22,
+      "expected_section": "3.5 Explainable and Interpretable",
+      "relevant_source_paragraph": "Transparency, explainability, and interpretability are distinct characteristics that support each other. Transparency can answer the question of “what happened” in the system. Explainability can answer the question of “how” a decision was made in the system. Interpretability can answer the question of “why” a decision was made by the system and its meaning or context to the user.",
+      "question_type": "direct_factual"
+    },
+    {
+      "question_id": "Q04",
+      "question": "How does the AI RMF distinguish between an AI RMF Current Profile and a Target Profile?",
+      "expected_answer": "An AI RMF Current Profile indicates how AI is currently being managed and the related risks in terms of current outcomes, whereas a Target Profile indicates the outcomes needed to achieve the desired or target AI risk management goals.",
+      "expected_source_page": 38,
+      "expected_section": "6. AI RMF Profiles",
+      "relevant_source_paragraph": "AI RMF temporal profiles are descriptions of either the current state or the desired, target state of specific AI risk management activities within a given sector, industry, organization, or application context. An AI RMF Current Profile indicates how AI is currently being managed and the related risks in terms of current outcomes. A Target Profile indicates the outcomes needed to achieve the desired or target AI risk management goals.",
+      "question_type": "direct_factual"
+    },
+    {
+      "question_id": "Q05",
+      "question": "What does subcategory GOVERN 6.2 require regarding third-party data or AI systems?",
+      "expected_answer": "GOVERN 6.2 requires that contingency processes are in place to handle failures or incidents in third-party data or AI systems deemed to be high-risk.",
+      "expected_source_page": 29,
+      "expected_section": "5.1 Govern (Table 1)",
+      "relevant_source_paragraph": "GOVERN 6.2: Contingency processes are in place to handle failures or incidents in third-party data or AI systems deemed to be high-risk.",
+      "question_type": "direct_factual"
+    },
+    {
+      "question_id": "Q06",
+      "question": "How are security and resilience distinguished in Section 3.3, and what common security concerns for AI systems are highlighted?",
+      "expected_answer": "Resilience is the ability to return to normal function after an unexpected adverse event and withstand unexpected changes while degrading safely and gracefully when necessary, encompassing unexpected or adversarial use (abuse or misuse). Security includes resilience, maintains confidentiality, integrity, and availability through unauthorized access protection, and also encompasses protocols to avoid, protect against, respond to, or recover from attacks. Common security concerns include adversarial examples, data poisoning, and the exfiltration of models, training data, or other intellectual property through AI system endpoints.",
+      "expected_source_page": 20,
+      "expected_section": "3.3 Secure and Resilient",
+      "relevant_source_paragraph": "AI systems, as well as the ecosystems in which they are deployed, may be said to be resilient if they can withstand unexpected adverse events or unexpected changes in their environment or use – or if they can maintain their functions and structure in the face of internal and external change and degrade safely and gracefully when this is necessary (Adapted from: ISO/IEC TS 5723:2022). Common security concerns relate to adversarial examples, data poisoning, and the exfiltration of models, training data, or other intellectual property through AI system endpoints. AI systems that can maintain confidentiality, integrity, and availability through protection mechanisms that prevent unauthorized access and use may be said to be secure. Guidelines in the NIST Cybersecurity Framework and Risk Management Framework are among those which are applicable here.\n\nSecurity and resilience are related but distinct characteristics. While resilience is the ability to return to normal function after an unexpected adverse event, security includes resilience but also encompasses protocols to avoid, protect against, respond to, or recover from attacks. Resilience relates to robustness and goes beyond the provenance of the data to encompass unexpected or adversarial use (or abuse or misuse) of the model or data.",
+      "question_type": "multi_paragraph"
+    },
+    {
+      "question_id": "Q07",
+      "question": "Which AI dimensions define the primary AI RMF audience in Figure 2, and why are AI actors with TEVV-specific expertise especially likely to benefit from the Framework?",
+      "expected_answer": "The AI dimensions in Figure 2 are Application Context, Data and Input, AI Model, and Task and Output, and the AI actors involved in these dimensions who design, develop, deploy, evaluate, or use AI systems form the primary AI RMF audience. AI actors with TEVV-specific (test, evaluation, verification, and validation) expertise benefit because TEVV tasks performed regularly across the lifecycle provide insights relative to technical, societal, legal, and ethical standards or norms, help anticipate impacts and track emergent risks, and enable both mid-course remediation and post-hoc risk management.",
+      "expected_source_page": 14,
+      "expected_section": "2. Audience",
+      "relevant_source_paragraph": "AI dimensions displayed in Figure 2 are the Application Context, Data and Input, AI Model, and Task and Output. AI actors involved in these dimensions who perform or manage the design, development, deployment, evaluation, and use of AI systems and drive AI risk management efforts are the primary AI RMF audience.\n\nRepresentative AI actors across the lifecycle dimensions are listed in Figure 3 and described in detail in Appendix A. Within the AI RMF, all AI actors work together to manage risks and achieve the goals of trustworthy and responsible AI. AI actors with TEVV-specific expertise are integrated throughout the AI lifecycle and are especially likely to benefit from the Framework. Performed regularly, TEVV tasks can provide insights relative to technical, societal, legal, and ethical standards or norms, and can assist with anticipating impacts and assessing and tracking emergent risks. As a regular process within an AI lifecycle, TEVV allows for both mid-course remediation and post-hoc risk management.",
+      "question_type": "multi_paragraph"
+    },
+    {
+      "question_id": "Q08",
+      "question": "Why should AI risk management be integrated into broader enterprise risk management, and what overlapping software development risks does Section 1.2.4 identify?",
+      "expected_answer": "AI risks should not be considered in isolation because different AI actors have different awareness across the lifecycle; integrating AI risk management into broader enterprise risk strategies alongside cybersecurity and privacy yields more integrated outcomes and organizational efficiencies. Overlapping risks with general software development include privacy concerns over underlying training data, energy and environmental implications from resource-heavy computing demands, security concerns regarding confidentiality, integrity, and availability of systems and data, and general security of underlying software and hardware.",
+      "expected_source_page": 13,
+      "expected_section": "1.2.4 Organizational Integration and Management of Risk",
+      "relevant_source_paragraph": "AI risks should not be considered in isolation. Different AI actors have different responsibilities and awareness depending on their roles in the lifecycle. For example, organizations developing an AI system often will not have information about how the system may be used. AI risk management should be integrated and incorporated into broader enterprise risk management strategies and processes. Treating AI risks along with other critical risks, such as cybersecurity and privacy, will yield a more integrated outcome and organizational efficiencies.\n\nThe AI RMF may be utilized along with related guidance and frameworks for managing AI system risks or broader enterprise risks. Some risks related to AI systems are common across other types of software development and deployment. Examples of overlapping risks include: privacy concerns related to the use of underlying data to train AI systems; the energy and environmental implications associated with resource-heavy computing demands; security concerns related to the confidentiality, integrity, and availability of the system and its training and output data; and general security of the underlying software and hardware for AI systems.",
+      "question_type": "multi_paragraph"
+    },
+    {
+      "question_id": "Q09",
+      "question": "What role does the NIST AI RMF Playbook serve, and in what order should organizations apply the four AI RMF Core functions?",
+      "expected_answer": "The NIST AI RMF Playbook is a voluntary online companion resource within the NIST Trustworthy and Responsible AI Resource Center that offers suggested tactical actions organizations can tailor to navigate the AI RMF. Assuming a governance structure is in place, the four Core functions may be performed in any order across the AI lifecycle that adds value; after instituting GOVERN outcomes, most users start with MAP and continue to MEASURE or MANAGE in an iterative, cross-referenced process.",
+      "expected_source_page": 26,
+      "expected_section": "5. AI RMF Core",
+      "relevant_source_paragraph": "An online companion resource to the AI RMF, the NIST AI RMF Playbook, is available to help organizations navigate the AI RMF and achieve its outcomes through suggested tactical actions they can apply within their own contexts. Like the AI RMF, the Playbook is voluntary and organizations can utilize the suggestions according to their needs and interests. Playbook users can create tailored guidance selected from suggested material for their own use and contribute their suggestions for sharing with the broader community. Along with the AI RMF, the Playbook is part of the NIST Trustworthy and Responsible AI Resource Center.\n\nFramework users may apply these functions as best suits their needs for managing AI risks based on their resources and capabilities. Some organizations may choose to select from among the categories and subcategories; others may choose and have the capacity to apply all categories and subcategories. Assuming a governance structure is in place, functions may be performed in any order across the AI lifecycle as deemed to add value by a user of the framework. After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function and continue to MEASURE or MANAGE. However users integrate the functions, the process should be iterative, with cross-referencing between functions as necessary.",
+      "question_type": "multi_paragraph"
+    },
+    {
+      "question_id": "Q10",
+      "question": "Under what conditions does Section 1.2.3 state that development and deployment of an AI system should cease?",
+      "expected_answer": "Development and deployment should cease in a safe manner until risks can be sufficiently managed in cases where an AI system presents unacceptable negative risk levels—specifically where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present.",
+      "expected_source_page": 13,
+      "expected_section": "1.2.3 Risk Prioritization",
+      "relevant_source_paragraph": "When applying the AI RMF, risks which the organization determines to be highest for the AI systems within a given context of use call for the most urgent prioritization and most thorough risk management process. In cases where an AI system presents unacceptable negative risk levels – such as where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present – development and deployment should cease in a safe manner until risks can be sufficiently managed. If an AI system’s development, deployment, and use cases are found to be low-risk in a specific context, that may suggest potentially lower prioritization.",
+      "question_type": "conditional_exception"
+    },
+    {
+      "question_id": "Q11",
+      "question": "Under what condition can privacy-enhancing technologies (PETs) result in a loss of accuracy, and what downstream decisions can that affect?",
+      "expected_answer": "Under certain conditions such as data sparsity, privacy-enhancing techniques can result in a loss in accuracy, which in turn can affect decisions about fairness and other values in certain domains.",
+      "expected_source_page": 22,
+      "expected_section": "3.6 Privacy-Enhanced",
+      "relevant_source_paragraph": "Privacy-enhancing technologies (“PETs”) for AI, as well as data minimizing methods such as de-identification and aggregation for certain model outputs, can support design for privacy-enhanced AI systems. Under certain conditions such as data sparsity, privacy-enhancing techniques can result in a loss in accuracy, affecting decisions about fairness and other values in certain domains.",
+      "question_type": "conditional_exception"
+    },
+    {
+      "question_id": "Q12",
+      "question": "What should an organization do to establish risk tolerance when established sector or industry guidelines do not exist?",
+      "expected_answer": "Where established regulations or sector/industry guidelines do not exist, organizations should define reasonable risk tolerance on their own, and once tolerance is defined, use the AI RMF to manage risks and document risk management processes.",
+      "expected_source_page": 12,
+      "expected_section": "1.2.2 Risk Tolerance",
+      "relevant_source_paragraph": "The Framework is intended to be flexible and to augment existing risk practices which should align with applicable laws, regulations, and norms. Organizations should follow existing regulations and guidelines for risk criteria, tolerance, and response established by organizational, domain, discipline, sector, or professional requirements. Some sectors or industries may have established definitions of harm or established documentation, reporting, and disclosure requirements. Within sectors, risk management may depend on existing guidelines for specific applications and use case settings. Where established guidelines do not exist, organizations should define reasonable risk tolerance. Once tolerance is defined, this AI RMF can be used to manage risks and to document risk management processes.",
+      "question_type": "conditional_exception"
+    },
+    {
+      "question_id": "Q13",
+      "question": "When may an AI system call for lower initial risk prioritization compared to human-facing systems, and what exception or caveat still applies?",
+      "expected_answer": "AI systems designed to interact only with computational systems and trained on non-sensitive datasets (such as data collected from the physical environment) may call for lower initial prioritization than systems interacting with humans or trained on sensitive data like PII. However, regularly assessing and prioritizing risk based on context remains important because even non-human-facing AI systems can have downstream safety or social implications.",
+      "expected_source_page": 13,
+      "expected_section": "1.2.3 Risk Prioritization",
+      "relevant_source_paragraph": "Risk prioritization may differ between AI systems that are designed or deployed to directly interact with humans as compared to AI systems that are not. Higher initial prioritization may be called for in settings where the AI system is trained on large datasets comprised of sensitive or protected data such as personally identifiable information, or where the outputs of the AI systems have direct or indirect impact on humans. AI systems designed to interact only with computational systems and trained on non-sensitive datasets (for example, data collected from the physical environment) may call for lower initial prioritization. Nonetheless, regularly assessing and prioritizing risk based on context remains important because non-human-facing AI systems can have downstream safety or social implications.",
+      "question_type": "conditional_exception"
+    },
+    {
+      "question_id": "Q14",
+      "question": "By what year is a formal community review of the AI RMF expected, how many numbers are in its versioning system, and how often are Playbook comments reviewed?",
+      "expected_answer": "NIST expects a review with formal input from the AI community to take place no later than 2028. The Framework uses a two-number versioning system (e.g., 1.0 for major generation and .n such as 1.1 for minor revisions), and comments on the AI RMF Playbook sent to AIframework@nist.gov are reviewed and integrated on a semi-annual basis.",
+      "expected_source_page": 3,
+      "expected_section": "Update Schedule and Versions",
+      "relevant_source_paragraph": "The Artificial Intelligence Risk Management Framework (AI RMF) is intended to be a living document. NIST will review the content and usefulness of the Framework regularly to determine if an update is appropriate; a review with formal input from the AI community is expected to take place no later than 2028. The Framework will employ a two-number versioning system to track and identify major and minor changes. The first number will represent the generation of the AI RMF and its companion documents (e.g., 1.0) and will change only with major revisions. Minor revisions will be tracked using “.n” after the generation number (e.g., 1.1). All changes will be tracked using a Version Control Table which identifies the history, including version number, date of change, and description of change. NIST plans to update the AI RMF Playbook frequently. Comments on the AI RMF Playbook may be sent via email to AIframework@nist.gov at any time and will be reviewed and integrated on a semi-annual basis.",
+      "question_type": "numerical"
+    },
+    {
+      "question_id": "Q15",
+      "question": "How many key socio-technical dimensions are in the OECD (2022) classification framework referenced in Section 2, and which four AI dimensions are displayed in Figure 2?",
+      "expected_answer": "The OECD (2022) framework classifies AI lifecycle activities according to five key socio-technical dimensions. The four AI dimensions displayed in Figure 2 for the primary audience are Application Context, Data and Input, AI Model, and Task and Output (with People & Planet at the center).",
+      "expected_source_page": 14,
+      "expected_section": "2. Audience",
+      "relevant_source_paragraph": "The OECD has developed a framework for classifying AI lifecycle activities according to five key socio-technical dimensions, each with properties relevant for AI policy and governance, including risk management [OECD (2022) OECD Framework for the Classification of AI systems — OECD Digital Economy Papers]. Figure 2 shows these dimensions, slightly modified by NIST for purposes of this framework. ... AI dimensions displayed in Figure 2 are the Application Context, Data and Input, AI Model, and Task and Output.",
+      "question_type": "numerical"
+    },
+    {
+      "question_id": "Q16",
+      "question": "How many major categories of AI bias has NIST identified, what are they, and which NIST Special Publication number provides further guidance on bias?",
+      "expected_answer": "NIST has identified three major categories of AI bias: systemic, computational and statistical, and human-cognitive. Further information is provided in NIST Special Publication 1270, Towards a Standard for Identifying and Managing Bias in Artificial Intelligence.",
+      "expected_source_page": 23,
+      "expected_section": "3.7 Fair – with Harmful Bias Managed",
+      "relevant_source_paragraph": "Bias is broader than demographic balance and data representativeness. NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive. Each of these can occur in the absence of prejudice, partiality, or discriminatory intent. ... (For more information about bias, including the three categories, see NIST Special Publication 1270, Towards a Standard for Identifying and Managing Bias in Artificial Intelligence.)",
+      "question_type": "numerical"
+    },
+    {
+      "question_id": "Q17",
+      "question": "How many key attributes of the AI RMF are enumerated in Appendix D, and which numbered attribute states that the Framework should be law- and regulation-agnostic?",
+      "expected_answer": "Appendix D lists 10 key attributes of the AI RMF. Attribute 9 states that the Framework should be law- and regulation-agnostic.",
+      "expected_source_page": 47,
+      "expected_section": "Appendix D: Attributes of the AI RMF",
+      "relevant_source_paragraph": "The AI RMF strives to: 1. Be risk-based, resource-efficient, pro-innovation, and voluntary. ... 9. Be law- and regulation-agnostic. The Framework should support organizations’ abilities to operate under applicable domestic and international legal or regulatory regimes. 10. Be a living document. The AI RMF should be readily updated as technology, understanding, and approaches to AI trustworthiness and uses of AI change and as stakeholders learn from implementing AI risk management generally and this framework in particular.",
+      "question_type": "numerical"
+    },
+    {
+      "question_id": "Q18",
+      "question": "What civil penalties or monetary fines does NIST impose on organizations that fail to comply with the AI RMF 1.0?",
+      "expected_answer": "This information is not present in the document. The NIST AI RMF 1.0 is a voluntary framework and does not specify civil penalties or monetary fines for non-compliance.",
+      "expected_source_page": null,
+      "expected_section": "N/A (Not present in document)",
+      "relevant_source_paragraph": "N/A — The document does not define any civil penalties or monetary fines.",
+      "question_type": "unanswerable"
+    },
+    {
+      "question_id": "Q19",
+      "question": "What exact mandatory percentage of an organization's annual IT budget must be allocated to AI governance under the GOVERN function?",
+      "expected_answer": "This information is not present in the document. The AI RMF does not prescribe a mandatory annual budget percentage for AI governance.",
+      "expected_source_page": null,
+      "expected_section": "N/A (Not present in document)",
+      "relevant_source_paragraph": "N/A — The document does not specify any mandatory budget percentage.",
+      "question_type": "unanswerable"
+    },
+    {
+      "question_id": "Q20",
+      "question": "Which commercial cloud providers or large language models are officially certified by NIST as compliant with AI RMF 1.0?",
+      "expected_answer": "This information is not present in the document. NIST AI RMF 1.0 does not list or certify specific commercial cloud providers or large language models.",
+      "expected_source_page": null,
+      "expected_section": "N/A (Not present in document)",
+      "relevant_source_paragraph": "N/A — The document does not certify or name commercial cloud providers or specific LLMs.",
+      "question_type": "unanswerable"
+    }
+  ]
+}

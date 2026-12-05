@@ -1,0 +1,4 @@
+chunking_strategy,recall_at_3,recall_at_5,mrr,avg_chunks_retrieved,chunk_count_per_document,avg_chunk_size_tokens,avg_chunk_size_chars,hits_at_3,hits_at_5,answerable_questions_evaluated,total_questions
+fixed_size,0.8235,0.8235,0.7647,5.0,51,442.24,2270.41,14,14,17,20
+sentence_window,0.8824,0.8824,0.8824,5.0,380,129.77,663.99,15,15,17,20
+section_aware,0.8235,0.9412,0.8235,5.0,54,390.28,2002.8,14,16,17,20

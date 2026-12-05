@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+data/chroma/
+data/.benchmark_chroma/
+data/uploads/
+data/documents_registry.json
+data/conversation_sessions.json
+tests/
