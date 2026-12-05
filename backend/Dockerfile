@@ -1,10 +1,14 @@
-# Production Dockerfile for PolicyPilot FastAPI Backend
+# Production Dockerfile for PolicyPilot FastAPI Backend (CPU-optimized for 512MB+ containers)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     HF_HOME=/app/.cache/huggingface \
+    TOKENIZERS_PARALLELISM=false \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    MALLOC_ARENA_MAX=2 \
     ENVIRONMENT=production \
     DEBUG=false
 
@@ -15,12 +19,14 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
+# Install CPU-only PyTorch first so pip skips ~3.5GB of NVIDIA CUDA packages
 COPY requirements.txt ./
 RUN pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu torch \
     && pip install -r requirements.txt
 
 # Pre-cache Sentence Transformers embedding model in image for fast, reliable cold starts
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2', device='cpu')"
 
 # Copy application source, evaluation assets, and bundled reference policy PDF
 COPY app ./app

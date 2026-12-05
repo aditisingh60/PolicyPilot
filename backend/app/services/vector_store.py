@@ -1,16 +1,16 @@
 """Persistent ChromaDB vector database service with strict citation metadata."""
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-
-import chromadb
-from chromadb.api.models.Collection import Collection
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import PolicyPilotError, ValidationDomainError
 from app.core.logging import get_logger
 from app.models.document import ChunkingStrategy, DocumentChunk, RetrievedChunk
 from app.utils.file_utils import ensure_directory
+
+if TYPE_CHECKING:
+    from chromadb.api.models.Collection import Collection
 
 logger = get_logger("vector_store")
 
@@ -28,14 +28,21 @@ class VectorStoreService:
         self.persist_directory = persist_directory or self.settings.chroma_persist_directory
         self.collection_name = collection_name or self.settings.chroma_collection_name
         ensure_directory(Path(self.persist_directory))
-        self._client = chromadb.PersistentClient(path=str(self.persist_directory))
+        self._client: Any = None
+
+    def _get_client(self) -> Any:
+        if self._client is None:
+            import chromadb
+
+            self._client = chromadb.PersistentClient(path=str(self.persist_directory))
+        return self._client
 
     def get_or_create_collection(
         self, collection_name: Optional[str] = None
-    ) -> Collection:
+    ) -> "Collection":
         """Return an existing ChromaDB collection or create one using cosine distance."""
         name = collection_name or self.collection_name
-        return self._client.get_or_create_collection(
+        return self._get_client().get_or_create_collection(
             name=name,
             metadata={"hnsw:space": "cosine"},
         )
@@ -44,7 +51,7 @@ class VectorStoreService:
         """Delete and recreate a collection (useful for isolated benchmark runs)."""
         name = collection_name or self.collection_name
         try:
-            self._client.delete_collection(name=name)
+            self._get_client().delete_collection(name=name)
         except Exception:
             pass
         self.get_or_create_collection(name)

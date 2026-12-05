@@ -1,17 +1,18 @@
 """Embedding generation service backed by Sentence Transformers."""
 
 from threading import Lock
-from typing import Dict, List
-
-from sentence_transformers import SentenceTransformer
+from typing import TYPE_CHECKING, Dict, List
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import PolicyPilotError, ValidationDomainError
 from app.core.logging import get_logger
 
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
+
 logger = get_logger("embedder")
 
-_MODEL_CACHE: Dict[str, SentenceTransformer] = {}
+_MODEL_CACHE: Dict[str, "SentenceTransformer"] = {}
 _MODEL_LOCK = Lock()
 
 
@@ -22,20 +23,27 @@ class EmbeddingService:
         self.settings = settings or get_settings()
         self.model_name = self.settings.embedding_model_name
 
-    def _get_model(self) -> SentenceTransformer:
-        """Load and cache the SentenceTransformer model, supporting offline local cache."""
+    def _get_model(self) -> "SentenceTransformer":
+        """Lazy-load and cache the SentenceTransformer model to minimize startup memory."""
         with _MODEL_LOCK:
             cached = _MODEL_CACHE.get(self.model_name)
             if cached is not None:
                 return cached
 
             try:
+                import torch
+                from sentence_transformers import SentenceTransformer
+
+                torch.set_num_threads(1)
+
                 # Prefer local cache first to avoid unnecessary HF Hub round-trips,
                 # falling back to online download if not yet cached.
                 try:
-                    model = SentenceTransformer(self.model_name, local_files_only=True)
+                    model = SentenceTransformer(
+                        self.model_name, device="cpu", local_files_only=True
+                    )
                 except Exception:
-                    model = SentenceTransformer(self.model_name)
+                    model = SentenceTransformer(self.model_name, device="cpu")
                 _MODEL_CACHE[self.model_name] = model
                 logger.info("Loaded SentenceTransformer model: %s", self.model_name)
                 return model
