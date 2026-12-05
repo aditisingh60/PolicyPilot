@@ -1,26 +1,24 @@
+
 services:
   - type: web
     name: policypilot-api
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: policypilot-storage
-      mountPath: /var/data/policypilot
-      sizeGB: 5
+
     envVars:
       - key: ENVIRONMENT
         value: production
       - key: DEBUG
         value: "false"
       - key: DATA_DIRECTORY
-        value: /var/data/policypilot
+        value: /tmp/policypilot
       - key: UPLOAD_DIRECTORY
-        value: /var/data/policypilot/uploads
+        value: /tmp/policypilot/uploads
       - key: CHROMA_PERSIST_DIRECTORY
-        value: /var/data/policypilot/chroma
+        value: /tmp/policypilot/chroma
       - key: CHROMA_COLLECTION_NAME
         value: policypilot_documents
       - key: GEMINI_MODEL
