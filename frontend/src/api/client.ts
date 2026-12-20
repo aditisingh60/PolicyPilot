@@ -156,6 +156,14 @@ export const policyApi = {
       { method: "DELETE" }
     ),
 
+  searchSources: (payload: ChatRequest) => {
+    const { question, session_id, ...filters } = payload;
+    return requestJson<{ results: { chunk: DocumentChunk; similarity_score: number }[] }>(
+      "/documents/retrieve",
+      { method: "POST", body: JSON.stringify({ ...filters, query: question }) }
+    );
+  },
+
   chat: (payload: ChatRequest): Promise<ChatResponse> =>
     requestJson<ChatResponse>("/chat", {
       method: "POST",

@@ -160,9 +160,9 @@ class GeminiLLMService:
         except PolicyPilotError:
             raise
         except Exception as exc:
-            logger.exception("Gemini API request failed: %s", exc)
+            logger.warning("Gemini request failed (status %s)", getattr(exc, "code", "unknown"))
             raise PolicyPilotError(
-                f"Gemini API generation failed: {exc}",
+                "AI generation is unavailable. Check provider access and quota.",
                 error_code="LLM_GENERATION_ERROR",
                 details={"model": self.model_name},
             ) from exc

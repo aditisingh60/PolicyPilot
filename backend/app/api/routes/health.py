@@ -1,5 +1,10 @@
 """Health check endpoint reporting system and pipeline module readiness."""
 
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from fastapi import Response
+from app.services.embedder import EmbeddingService
+from app.services.vector_store import VectorStoreService
 from datetime import datetime, timezone
 from typing import List
 
@@ -86,3 +91,38 @@ def get_health(settings: Settings = Depends(get_settings)) -> HealthResponse:
         evaluation_question_count=question_count,
         modules=modules,
     )
+
+
+def _storage_probe(settings: Settings) -> None:
+    for directory in (settings.data_directory, settings.upload_directory,
+                      settings.chroma_persist_directory):
+        Path(directory).mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=directory) as probe:
+            probe.write(b"ok")
+            probe.flush()
+
+
+def _embedding_probe(settings: Settings) -> None:
+    service = EmbeddingService(settings)
+    if len(service.embed_query("readiness check")) != service.embedding_dimension:
+        raise ValueError("Embedding dimension mismatch")
+
+
+@router.get("/ready", summary="Verify local search dependencies without calling Gemini")
+def readiness(response: Response, settings: Settings = Depends(get_settings)) -> dict:
+    checks = {}
+    for name, probe in (
+        ("storage", _storage_probe),
+        ("embeddings", _embedding_probe),
+        ("database", lambda s: VectorStoreService(s).get_or_create_collection().count()),
+    ):
+        try:
+            probe(settings)
+            checks[name] = True
+        except Exception:
+            checks[name] = False
+    ready = all(checks.values())
+    if not ready:
+        response.status_code = 503
+    return {"status": "ready" if ready else "unavailable", "checks": checks,
+            "gemini": "configured_unverified" if settings.is_gemini_configured else "missing"}

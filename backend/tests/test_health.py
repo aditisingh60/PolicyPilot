@@ -96,3 +96,25 @@ def test_evaluation_results_and_pdf_file_and_sessions_endpoints() -> None:
     sessions_res = client.get("/api/chat/sessions")
     assert sessions_res.status_code == 200
     assert isinstance(sessions_res.json(), list)
+
+
+def test_readiness(tmp_path, monkeypatch):
+    from app.api.routes import health
+    from app.core.config import Settings, get_settings
+    from app.main import create_app
+
+    settings = Settings(data_directory=str(tmp_path), upload_directory=str(tmp_path / "pdf"),
+                        chroma_persist_directory=str(tmp_path / "db"), gemini_api_key="")
+    app = create_app(settings)
+    app.dependency_overrides[get_settings] = lambda: settings
+    with TestClient(app) as local:
+        result = local.get("/api/ready")
+        assert result.status_code == 200 and result.json()["gemini"] == "missing"
+
+        def fail(_):
+            raise OSError("sensitive detail")
+
+        monkeypatch.setattr(health, "_storage_probe", fail)
+        result = local.get("/api/ready")
+        assert result.status_code == 503 and result.json()["checks"]["storage"] is False
+        assert "sensitive detail" not in result.text

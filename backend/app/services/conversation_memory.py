@@ -1,6 +1,6 @@
 """Document-scoped conversational memory service for PolicyPilot chat."""
 
-import json
+from app.utils.json_store import read_object, write_object
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,20 +52,10 @@ class ConversationMemoryService:
         return f"{session_id}::{scope}"
 
     def _read_store(self) -> Dict[str, List[dict]]:
-        if not self.storage_path.exists():
-            return {}
-        try:
-            data = json.loads(self.storage_path.read_text(encoding="utf-8"))
-            return data if isinstance(data, dict) else {}
-        except Exception:
-            return {}
+        return read_object(self.storage_path)
 
     def _write_store(self, payload: Dict[str, List[dict]]) -> None:
-        ensure_directory(self.storage_path.parent)
-        self.storage_path.write_text(
-            json.dumps(payload, indent=2, default=str),
-            encoding="utf-8",
-        )
+        write_object(self.storage_path, payload)
 
     def get_history(
         self,
