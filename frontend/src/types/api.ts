@@ -119,6 +119,8 @@ export interface ChatResponse {
 }
 
 export interface StoredTurn {
+  citations?: Citation[];
+  search_only?: boolean;
   role: "user" | "assistant";
   content: string;
   timestamp: string;

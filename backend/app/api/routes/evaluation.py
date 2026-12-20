@@ -6,7 +6,8 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
+from app.core.privacy import workspace
 from app.models.document import ChunkingStrategy
 from app.models.evaluation import (
     EvaluationRunRequest,
@@ -51,7 +52,7 @@ def _append_run_history(results_dir: Path, entry: Dict[str, Any]) -> None:
     summary="Inspect the verified 20-question evaluation dataset",
 )
 def get_evaluation_dataset(
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> EvaluationSummaryResponse:
     """Load and return the verified evaluation benchmark from questions.json."""
     return EvaluationService(settings).get_summary()
@@ -62,7 +63,7 @@ def get_evaluation_dataset(
     summary="Return persisted chunking & retrieval benchmark results and run history",
 )
 def get_evaluation_results(
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> Dict[str, Any]:
     """Read actual saved benchmark outputs from backend/evaluation/results/."""
     rdir = _results_dir(settings)
@@ -117,7 +118,7 @@ def get_evaluation_results(
 )
 def run_chunking_benchmark_endpoint(
     top_k: int = 5,
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> Dict[str, Any]:
     """Run all three chunking strategies live and persist results + run history."""
     payload = EvaluationService(settings).run_chunking_benchmark(top_k=top_k)
@@ -141,7 +142,7 @@ def run_chunking_benchmark_endpoint(
 def run_retrieval_comparison_endpoint(
     strategy: ChunkingStrategy = ChunkingStrategy.SECTION_AWARE,
     top_k: int = 5,
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> Dict[str, Any]:
     """Compare semantic, filtered_semantic, and hybrid retrieval live."""
     payload = EvaluationService(settings).run_retrieval_comparison(
@@ -170,7 +171,7 @@ def run_retrieval_comparison_endpoint(
 )
 def run_evaluation(
     request: EvaluationRunRequest,
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> EvaluationRunResponse:
     """Trigger automated evaluation."""
     return EvaluationService(settings).run_benchmark(request)

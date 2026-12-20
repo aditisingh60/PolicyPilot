@@ -26,6 +26,12 @@ class Settings(BaseSettings):
         default="PolicyPilot – AI-Powered Policy Intelligence System"
     )
     app_version: str = Field(default="0.1.0")
+    local_demo: bool = False
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
+    requests_per_minute: int = Field(default=120, ge=1)
+    queries_per_minute: int = Field(default=15, ge=1)
+    uploads_per_minute: int = Field(default=5, ge=1)
     environment: str = Field(default="development")
     debug: bool = Field(default=True)
     api_v1_prefix: str = Field(default="/api/v1")

@@ -4,7 +4,8 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
+from app.core.privacy import workspace
 from app.models.query import ChatRequest, ChatResponse, QueryRequest, QueryResponse
 from app.services.answer_generator import AnswerGeneratorService
 from app.services.conversation_memory import ConversationMemoryService
@@ -13,7 +14,7 @@ router = APIRouter(tags=["RAG Chat & Query"])
 
 
 def get_answer_generator(
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> AnswerGeneratorService:
     """FastAPI dependency providing the RAG AnswerGeneratorService."""
     return AnswerGeneratorService(settings=settings)
@@ -37,7 +38,7 @@ def chat_with_policies(
     summary="List persisted document-scoped chat sessions",
 )
 def list_chat_sessions(
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> List[dict]:
     """Return summarized conversation sessions stored in ConversationMemoryService."""
     return ConversationMemoryService(settings).list_sessions()
@@ -50,7 +51,7 @@ def list_chat_sessions(
 def clear_chat_session(
     session_id: str,
     document_ids: Optional[List[str]] = Query(default=None),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> dict:
     """Clear turns for session_id (optionally scoped to document_ids)."""
     ConversationMemoryService(settings).clear_session(

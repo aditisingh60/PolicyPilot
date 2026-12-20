@@ -1,15 +1,27 @@
 # PolicyPilot – AI-Powered Policy Intelligence System
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.168.3-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 ---
 
+[Open the demo](https://policypilot-eight.vercel.app) · [Screenshots](#16-screenshots)
+
+**Demo status at last check** — NIST indexing and retrieval succeeded. Gemini denied generation with HTTP 403 because the Google project lacked free-tier access. This revision includes a source-search fallback. The public deployment may still run earlier code. Only use public samples in the shared demo.
+
+## Private workspaces
+
+[Weekly release checklist and Supabase setup](docs/RELEASE.md)
+
+Production requires Google sign-in through Supabase. PDFs and chats stay on the private backend volume. The API verifies each bearer token and assigns the account’s storage and search collection. The local demo mode is for one person only.
+
+![Sign-in screen](docs/screenshots/login.png)
+
 ## 1. Project Overview
 
-**PolicyPilot** is a full-stack Retrieval-Augmented Generation (RAG) platform designed for querying lengthy policy PDFs (compliance manuals, university handbooks, government standards, and HR policies) in natural language. Every generated answer is strictly grounded in uploaded source documents and returns clickable citations pointing to the exact **document name, page number, section heading, paragraph number, chunk ID, and verbatim passage**, viewable directly inside an embedded PDF.js inspector.
+**PolicyPilot** is a full-stack Retrieval-Augmented Generation (RAG) platform designed for querying lengthy policy PDFs (compliance manuals, university handbooks, government standards, and HR policies) in natural language. The system checks citation metadata against retrieved passages and returns clickable citations pointing to the exact **document name, page number, section heading, paragraph number, chunk ID, and verbatim passage**, viewable directly inside an embedded PDF.js inspector.
 
 ---
 
@@ -161,7 +173,7 @@ Every chunk retains `document_id`, `document_name`, `chunk_id`, `page_number`, `
 
 ## 11. Evaluation Metrics & Actual Results
 
-Evaluated against a **verified 20-question benchmark** ([questions.json](file:///Users/aditisingh1619/Desktop/PolicyPilot/backend/evaluation/questions.json)) grounded in the official 48-page **NIST AI Risk Management Framework (AI RMF 1.0)** (`NIST.AI.100-1.pdf`, `https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf`):
+Evaluated against a **verified 20-question benchmark** ([questions.json](backend/evaluation/questions.json)) grounded in the official 48-page **NIST AI Risk Management Framework (AI RMF 1.0)** (`NIST.AI.100-1.pdf`, `https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf`):
 - **Question Mix:** 5 `direct_factual`, 4 `multi_paragraph`, 4 `conditional_exception`, 4 `numerical`, and 3 `unanswerable` (excluded from Recall/MRR denominators, used to audit abstention).
 - **Strict Relevance Criterion:** A chunk counts as relevant **only** if its `page_number` matches the verified `expected_source_page` (±1 for cross-page chunks) **and** its `original_text` contains the verified `relevant_source_paragraph`.
 
@@ -181,7 +193,7 @@ Evaluated against a **verified 20-question benchmark** ([questions.json](file://
 | `filtered_semantic` | 0.9412 (16/17) | 1.0000 (17/17) | 0.9265 |
 | `hybrid` (Dense + BM25 RRF) | **1.0000** (17/17) | **1.0000** (17/17) | **0.9314** |
 
-> Full generated outputs are stored in [chunking_benchmark_report.md](file:///Users/aditisingh1619/Desktop/PolicyPilot/backend/evaluation/results/chunking_benchmark_report.md) and [retrieval_comparison_report.md](file:///Users/aditisingh1619/Desktop/PolicyPilot/backend/evaluation/results/retrieval_comparison_report.md).
+> Full generated outputs are stored in [chunking_benchmark_report.md](backend/evaluation/results/chunking_benchmark_report.md) and [retrieval_comparison_report.md](backend/evaluation/results/retrieval_comparison_report.md).
 
 ---
 
@@ -189,7 +201,7 @@ Evaluated against a **verified 20-question benchmark** ([questions.json](file://
 
 ### Prerequisites
 - Python **3.11 or 3.12**
-- Node.js **18+** & npm
+- Node.js **22+** & npm
 - A Google Gemini API key (`GEMINI_API_KEY`) for live answer synthesis
 
 ### Backend
@@ -200,20 +212,21 @@ cp .env.example .env
 cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-onnx.lock
+export EMBEDDING_BACKEND=onnx
 
-# Run automated test suite (29 tests)
+# Run automated test suite
 pytest
 
 # Start FastAPI server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### Frontend
 ```bash
 cd frontend
 cp .env.example .env.local
-npm install
+npm ci
 npm run lint && npm run build
 npm run dev
 ```
@@ -239,11 +252,14 @@ Open `http://localhost:5173`.
 
 ## 14. API Documentation
 
+In private mode include an Authorization bearer header from Supabase for application routes. Health and readiness remain public. GET /api/account returns the verified user ID.
+
 Interactive OpenAPI/Swagger docs are available at `/docs` on the running backend. All routes are served under `/api` (and `/api/v1` for backward compatibility):
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health, Gemini key status, benchmark count, module readiness |
+| `GET` | `/api/health` | Service health, Gemini key status, benchmark count, module configuration |
+| `GET` | `/api/ready` | Tests writable storage, model inference and Chroma access. Returns 503 on failure. Gemini access is checked separately. |
 | `POST` | `/api/documents/upload` | Upload PDF (`file`, `strategy`); validates, extracts, chunks, embeds, indexes (`409` on duplicate, `422` on scanned/invalid PDF) |
 | `GET` | `/api/documents` | List indexed, uploaded, and bundled reference PDFs |
 | `GET` | `/api/documents/{document_id}/status` | Metadata and live ChromaDB vector count for a document |
@@ -266,8 +282,17 @@ Interactive OpenAPI/Swagger docs are available at `/docs` on the running backend
 
 > **Deployment Status:**
 > - **Frontend (Vercel — LIVE):** https://policypilot-eight.vercel.app
-> - **Backend (Render):** Ready via [`render.yaml`](render.yaml) + [`backend/Dockerfile`](backend/Dockerfile) (*one-click Blueprint link below; requires your Render login + `GEMINI_API_KEY`*)
-> - **One-Click Render Deploy:** https://render.com/deploy?repo=https://github.com/aditisingh60/PolicyPilot
+> - **Backend health** — https://policypilot-api-9rna.onrender.com/api/health
+
+### Storage and upgrades
+
+The included Render Blueprint requests paid Starter compute and a 5 GB disk. Review charges before syncing. The existing demo's disk status is unverified. Use public sample PDFs only because documents are shared across visitors.
+
+For an existing service, **save original PDFs before restarting or changing plans**. A new disk starts empty. Re-upload saved PDFs to rebuild the index. Previous chats are not automatically migrated. Confirm the disk and all three directory variables match render.yaml, then upload a sample, restart and verify its PDF and search results.
+
+For authenticated local persistence, configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and GEMINI_API_KEY in the root .env and run `docker compose up --build` from the repository root. The backend listens at http://localhost:8000. The named volume stores PDFs, metadata, conversation history and Chroma indexes across container replacements. Avoid `docker compose down -v` because it deletes the volume. Keep separate backups.
+
+The ONNX backend uses ChromaDB 1.5.9 with tokenizers 0.22.2. Run `EMBEDDING_BACKEND=onnx python -m pytest -q` from backend after installing requirements. The restart test uploads a PDF in one process and verifies it in another.
 
 ### Step 1: Push / Clone from GitHub
 ```bash
@@ -281,13 +306,19 @@ cd PolicyPilot
 3. In Render **Environment Variables**, set:
    - `GEMINI_API_KEY` = your Google Gemini API key
    - `FRONTEND_URL` = your Vercel URL (once created in Step 3, e.g. `https://policypilot.vercel.app`)
-4. Wait for `/api/health` to report `200 OK`.
+4. Configure [Google and Supabase](docs/RELEASE.md). Supply a short-lived POLICYPILOT_ACCESS_TOKEN in the shell for authenticated smoke checks. Wait for `/api/ready` to return HTTP 200. Index NIST.AI.100-1.pdf under Documents, then run the following from the repository root with the backend environment active. Replace the URL for a different deployment. Omit `--generate` for retrieval only. Generation uses one provider request and may incur costs.
+
+```bash
+python backend/scripts/check_nist.py https://policypilot-api-9rna.onrender.com/api --generate
+```
+
+For a fresh Linux Python 3.12 ONNX lock, run `uv pip compile requirements-onnx.in --no-header -o requirements-onnx.lock` in backend. The Docker image and CI use this lock. The optional PyTorch backend requires the separate requirements.txt installation. Keep one backend worker for the file-based stores. Source-search turns are saved with their citations when a session ID is provided.
 
 ### Step 3: Deploy Frontend on Vercel
 1. Log in to [Vercel](https://vercel.com/) → **Add New Project** → import the repository.
 2. Set **Root Directory** to `frontend` (Vercel automatically reads `frontend/vercel.json`).
 3. Add **Environment Variables**:
-   - `VITE_API_BASE_URL` = your Render backend URL (e.g. `https://policypilot-api.onrender.com`)
+   - `VITE_API_BASE_URL` = your Render backend URL (e.g. `https://policypilot-api-9rna.onrender.com`)
    - `VITE_API_PREFIX` = `/api`
 4. Deploy, then copy the final `https://...vercel.app` URL into Render's `FRONTEND_URL` variable so production CORS permits requests.
 
@@ -295,16 +326,17 @@ cd PolicyPilot
 
 ## 16. Screenshots
 
-> Capture and commit screenshots from your running workspace (`http://localhost:5173`) into `docs/screenshots/` before sharing publicly:
-- `docs/screenshots/landing.png` — Frosted pastel Landing Page & capability bento grid
-- `docs/screenshots/chat-citations.png` — Grounded Q&A with clickable citations & PDF.js highlight modal
-- `docs/screenshots/evaluation.png` — Evaluation Dashboard showing Recall@3, Recall@5, MRR, and Recharts comparisons
+Local browser captures with the included NIST PDF. The source search example runs without a Gemini key.
 
----
+![Landing page](docs/screenshots/landing.png)
+![Indexed document workspace](docs/screenshots/workspace.png)
+![NIST source search](docs/screenshots/chat-citations.png)
+![Page 25 in the PDF viewer](docs/screenshots/pdf.png)
+![Evaluation dashboard](docs/screenshots/evaluation.png)
 
 ## 17. Future Improvements
 
 - **OCR Pipeline Fallback:** Integrate Tesseract or cloud Document AI for scanned image-only PDFs currently flagged with `422 OCR_REQUIRED`.
 - **Cross-Encoder Reranking:** Add a lightweight cross-encoder reranker (e.g., `ms-marco-MiniLM-L-6-v2`) atop RRF candidate pools for even sharper Rank-1 precision.
 - **SSE Token Streaming:** Stream Gemini answer tokens over Server-Sent Events followed by a final verified-citation event.
-- **User Authentication & Multi-Tenant Workspaces:** Add JWT/OAuth workspace isolation for multi-team enterprise deployments.
+- **Team workspaces** Add organization roles and controlled sharing across accounts.

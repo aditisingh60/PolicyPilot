@@ -30,6 +30,7 @@ export interface ChatMessageItem {
   role: "user" | "assistant";
   content: string;
   citations?: Citation[];
+  searchOnly?: boolean;
   confidence?: ChatResponse["confidence"];
   foundInDocuments?: boolean;
   latencyMs?: number | null;
@@ -110,14 +111,41 @@ export function ChatView({
     setSending(true);
 
     try {
-      const response = await policyApi.chat({
+      const request = {
         question: trimmed,
         session_id: sessionId,
         document_ids: selectedDocIds.length > 0 ? selectedDocIds : null,
         top_k: defaultTopK,
         chunking_strategy: strategy,
         retrieval_mode: retrievalMode,
-      });
+      };
+      let response;
+      if (geminiConfigured) {
+        try {
+          response = await policyApi.chat(request);
+        } catch (error) {
+          if (!(error instanceof ApiClientError) ||
+              !["LLM_GENERATION_ERROR", "GEMINI_API_KEY_MISSING", "LLM_EMPTY_RESPONSE", "LLM_INVALID_JSON"].includes(error.code)) throw error;
+        }
+      }
+      if (!response) {
+        const { results } = await policyApi.searchSources(request);
+        const citations = results.map(({ chunk, similarity_score }) => ({
+          document_id: chunk.document_id, document_name: chunk.document_name,
+          page_number: chunk.page_number, section: chunk.section_heading,
+          paragraph_number: chunk.paragraph_number, chunk_id: chunk.chunk_id,
+          source_text: chunk.original_text, paragraph: null, paragraph_index: null,
+          relevance_score: similarity_score,
+        }));
+        const item: ChatMessageItem = {
+          id: `sources-${Date.now()}`, role: "assistant", searchOnly: true, citations,
+          content: citations.length
+            ? "AI answers are unavailable. These search results may help. Open a passage to check the original PDF."
+            : "AI answers are unavailable. No matching passages were found in the selected documents.",
+        };
+        onMessagesChange((prev) => [...prev, item]);
+        return;
+      }
 
       const assistantMsg: ChatMessageItem = {
         id: `assistant-${Date.now()}`,
@@ -243,9 +271,7 @@ export function ChatView({
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" />
             <span>
-              <code>GEMINI_API_KEY</code> is not configured in the backend{" "}
-              <code>.env</code>. Queries matching chunks will return{" "}
-              <code>503 GEMINI_API_KEY_MISSING</code> until set.
+              Source search is available. Connect Gemini to generate answers.
             </span>
           </div>
         </div>
@@ -333,7 +359,7 @@ export function ChatView({
                     <div className="bento-sky rounded-[20px] border border-white/95 p-3.5 ring-1 ring-slate-200/70">
                       <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                         <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" />
-                        Verified Source Citations ({msg.citations.length}) · Click
+                        {msg.searchOnly ? "Source search" : "Verified Source Citations"} ({msg.citations.length}) · Click
                         to inspect PDF page
                       </div>
 

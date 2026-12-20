@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Menu, RefreshCw, ShieldCheck } from "lucide-react";
 
+import { auth } from "./auth";
 import { policyApi } from "@/api/client";
 import { ChatHistoryView } from "@/components/chat/ChatHistoryView";
 import { ChatView, type ChatMessageItem } from "@/components/chat/ChatView";
@@ -36,7 +37,7 @@ export function App() {
   const { notify } = useToast();
 
   // Top-level mode: Landing page vs Application Dashboard
-  const [viewMode, setViewMode] = useState<"landing" | "app">("landing");
+  const [viewMode, setViewMode] = useState<"landing" | "app">(auth ? "app" : "landing");
   const [activeSection, setActiveSection] = useState<AppSection>("overview");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -187,6 +188,8 @@ export function App() {
         id: `${sess.session_id}-${idx}`,
         role: turn.role,
         content: turn.content,
+        citations: turn.citations,
+        searchOnly: turn.search_only,
       }))
     );
     setViewMode("app");
@@ -294,6 +297,10 @@ export function App() {
             </div>
 
             <div className="flex items-center gap-2">
+              {auth && <Button size="sm" variant="ghost" onClick={async () => {
+                const result = await auth?.signOut({ scope: "local" });
+                if (result?.error) notify({ tone: "error", title: "Sign out failed", description: "Check your connection and try again." });
+              }}>Sign out</Button>}
               <Button
                 variant="outline"
                 size="sm"

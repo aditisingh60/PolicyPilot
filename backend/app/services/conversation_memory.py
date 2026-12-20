@@ -1,6 +1,6 @@
 """Document-scoped conversational memory service for PolicyPilot chat."""
 
-import json
+from app.utils.json_store import read_object, write_object
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from app.core.config import Settings, get_settings
 from app.services.llm_service import ConversationTurnSnippet
-from app.utils.file_utils import ensure_directory
+from app.models.query import Citation
 
 _FOLLOWUP_HINT_RE = re.compile(
     r"\b(it|its|they|them|their|this|that|these|those|such|above|same|exception|exceptions|more|clarify)\b",
@@ -24,6 +24,8 @@ class StoredConversationTurn(BaseModel):
 
     role: Literal["user", "assistant"]
     content: str
+    citations: List[Citation] = Field(default_factory=list)
+    search_only: bool = False
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -52,20 +54,10 @@ class ConversationMemoryService:
         return f"{session_id}::{scope}"
 
     def _read_store(self) -> Dict[str, List[dict]]:
-        if not self.storage_path.exists():
-            return {}
-        try:
-            data = json.loads(self.storage_path.read_text(encoding="utf-8"))
-            return data if isinstance(data, dict) else {}
-        except Exception:
-            return {}
+        return read_object(self.storage_path)
 
     def _write_store(self, payload: Dict[str, List[dict]]) -> None:
-        ensure_directory(self.storage_path.parent)
-        self.storage_path.write_text(
-            json.dumps(payload, indent=2, default=str),
-            encoding="utf-8",
-        )
+        write_object(self.storage_path, payload)
 
     def get_history(
         self,
@@ -95,13 +87,18 @@ class ConversationMemoryService:
         document_ids: Optional[List[str]],
         user_question: str,
         assistant_answer: str,
+        citations: Optional[List[Citation]] = None,
+        search_only: bool = False,
     ) -> None:
         """Append a user/assistant exchange to the document-scoped session history."""
         key = self.make_scope_key(session_id, document_ids)
         max_stored = self.settings.max_history_turns * 4
 
         user_turn = StoredConversationTurn(role="user", content=user_question)
-        assistant_turn = StoredConversationTurn(role="assistant", content=assistant_answer)
+        assistant_turn = StoredConversationTurn(
+            role="assistant", content=assistant_answer,
+            citations=citations or [], search_only=search_only,
+        )
 
         with self._lock:
             store = self._read_store()

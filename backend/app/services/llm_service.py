@@ -114,7 +114,7 @@ def _parse_structured_json(raw_text: str) -> LLMStructuredOutput:
         return LLMStructuredOutput.model_validate(payload)
     except Exception as exc:
         raise PolicyPilotError(
-            f"Failed to parse structured JSON from Gemini output: {exc}",
+            "Gemini returned an invalid answer format.",
             error_code="LLM_INVALID_JSON",
         ) from exc
 
@@ -160,9 +160,9 @@ class GeminiLLMService:
         except PolicyPilotError:
             raise
         except Exception as exc:
-            logger.exception("Gemini API request failed: %s", exc)
+            logger.warning("Gemini request failed (status %s)", getattr(exc, "code", "unknown"))
             raise PolicyPilotError(
-                f"Gemini API generation failed: {exc}",
+                "AI generation is unavailable. Check provider access and quota.",
                 error_code="LLM_GENERATION_ERROR",
                 details={"model": self.model_name},
             ) from exc

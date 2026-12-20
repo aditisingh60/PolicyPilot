@@ -1,0 +1,16 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DATA_DIRECTORY: /var/data/policypilot
+      UPLOAD_DIRECTORY: /var/data/policypilot/uploads
+      CHROMA_PERSIST_DIRECTORY: /var/data/policypilot/chroma
+    volumes:
+      - policy-data:/var/data/policypilot
+volumes:
+  policy-data:

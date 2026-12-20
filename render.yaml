@@ -5,8 +5,12 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: free
-    healthCheckPath: /api/health
+    plan: starter
+    disk:
+      name: policypilot-data
+      mountPath: /var/data/policypilot
+      sizeGB: 5
+    healthCheckPath: /api/ready
 
     envVars:
       - key: ENVIRONMENT
@@ -14,17 +18,21 @@ services:
       - key: DEBUG
         value: "false"
       - key: DATA_DIRECTORY
-        value: /tmp/policypilot
+        value: /var/data/policypilot
       - key: UPLOAD_DIRECTORY
-        value: /tmp/policypilot/uploads
+        value: /var/data/policypilot/uploads
       - key: CHROMA_PERSIST_DIRECTORY
-        value: /tmp/policypilot/chroma
+        value: /var/data/policypilot/chroma
       - key: CHROMA_COLLECTION_NAME
         value: policypilot_documents
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
       - key: EMBEDDING_MODEL_NAME
         value: sentence-transformers/all-MiniLM-L6-v2
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: FRONTEND_URL
