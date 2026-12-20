@@ -114,7 +114,7 @@ def _parse_structured_json(raw_text: str) -> LLMStructuredOutput:
         return LLMStructuredOutput.model_validate(payload)
     except Exception as exc:
         raise PolicyPilotError(
-            f"Failed to parse structured JSON from Gemini output: {exc}",
+            "Gemini returned an invalid answer format.",
             error_code="LLM_INVALID_JSON",
         ) from exc
 

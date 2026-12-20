@@ -45,3 +45,4 @@ pnpm-debug.log*
 .idea/
 *.swp
 *.swo
+backend/data/users/

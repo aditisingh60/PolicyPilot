@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from fastapi import Response
+from fastapi import Request, Response
 from app.services.embedder import EmbeddingService
 from app.services.vector_store import VectorStoreService
 from datetime import datetime, timezone
@@ -10,6 +10,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends
 
+from app.core.privacy import configured, requires_login
 from app.core.config import Settings, get_settings
 from app.models.common import HealthResponse, ModuleStatus
 from app.services.evaluator import EvaluationService
@@ -93,6 +94,11 @@ def get_health(settings: Settings = Depends(get_settings)) -> HealthResponse:
     )
 
 
+@router.get("/account")
+def account(request: Request):
+    return {"user_id": getattr(request.state, "user_id", None)}
+
+
 def _storage_probe(settings: Settings) -> None:
     for directory in (settings.data_directory, settings.upload_directory,
                       settings.chroma_persist_directory):
@@ -110,7 +116,7 @@ def _embedding_probe(settings: Settings) -> None:
 
 @router.get("/ready", summary="Verify local search dependencies without calling Gemini")
 def readiness(response: Response, settings: Settings = Depends(get_settings)) -> dict:
-    checks = {}
+    checks = {"auth_config": not requires_login(settings) or configured(settings)}
     for name, probe in (
         ("storage", _storage_probe),
         ("embeddings", _embedding_probe),

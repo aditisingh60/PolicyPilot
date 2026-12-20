@@ -29,6 +29,10 @@ services:
         value: gemini-2.5-flash
       - key: EMBEDDING_MODEL_NAME
         value: sentence-transformers/all-MiniLM-L6-v2
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: FRONTEND_URL

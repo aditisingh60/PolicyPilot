@@ -125,7 +125,7 @@ export function ChatView({
           response = await policyApi.chat(request);
         } catch (error) {
           if (!(error instanceof ApiClientError) ||
-              !["LLM_GENERATION_ERROR", "GEMINI_API_KEY_MISSING"].includes(error.code)) throw error;
+              !["LLM_GENERATION_ERROR", "GEMINI_API_KEY_MISSING", "LLM_EMPTY_RESPONSE", "LLM_INVALID_JSON"].includes(error.code)) throw error;
         }
       }
       if (!response) {

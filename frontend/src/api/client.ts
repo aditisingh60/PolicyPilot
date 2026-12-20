@@ -1,3 +1,4 @@
+import { authHeaders } from "@/auth";
 import type {
   ApiErrorEnvelope,
   ChatRequest,
@@ -44,6 +45,7 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
       Accept: "application/json",
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(init?.headers ?? {}),
+      ...authHeaders(),
     },
   });
 
@@ -69,6 +71,14 @@ export const policyApi = {
   baseUrl: API_BASE_URL,
   apiPrefix: API_PREFIX,
 
+  account: () => requestJson<{ user_id: string | null }>("/account"),
+  pdf: async (id: string, signal: AbortSignal) => {
+    const response = await fetch(policyApi.getDocumentFileUrl(id), {
+      headers: authHeaders(), signal, cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Unable to open this document.");
+    return response.blob();
+  },
   getHealth: (): Promise<HealthResponse> => requestJson<HealthResponse>("/health"),
 
   listDocuments: (): Promise<DocumentListResponse> =>
@@ -101,6 +111,7 @@ export const policyApi = {
       const xhr = new XMLHttpRequest();
       const url = `${API_BASE_URL}${API_PREFIX}/documents/upload`;
       xhr.open("POST", url);
+      for (const [name, value] of Object.entries(authHeaders())) xhr.setRequestHeader(name, value);
 
       xhr.upload.onprogress = (event) => {
         if (event.lengthComputable) {
@@ -157,7 +168,7 @@ export const policyApi = {
     ),
 
   searchSources: (payload: ChatRequest) => {
-    const { question, session_id, ...filters } = payload;
+    const { question, ...filters } = payload;
     return requestJson<{ results: { chunk: DocumentChunk; similarity_score: number }[] }>(
       "/documents/retrieve",
       { method: "POST", body: JSON.stringify({ ...filters, query: question }) }

@@ -9,7 +9,15 @@
 
 [Open the demo](https://policypilot-eight.vercel.app) · [Screenshots](#16-screenshots)
 
-**Demo status at last check** — NIST indexing and retrieval succeeded. Gemini denied generation with HTTP 403 because the Google project lacked free-tier access. This revision adds a source-search fallback. The public deployment may still run earlier code. Only use public samples in the shared demo.
+**Demo status at last check** — NIST indexing and retrieval succeeded. Gemini denied generation with HTTP 403 because the Google project lacked free-tier access. This revision includes a source-search fallback. The public deployment may still run earlier code. Only use public samples in the shared demo.
+
+## Private workspaces
+
+[Weekly release checklist and Supabase setup](docs/RELEASE.md)
+
+Production requires Google sign-in through Supabase. PDFs and chats stay on the private backend volume. The API verifies each bearer token and assigns the account’s storage and search collection. The local demo mode is for one person only.
+
+![Sign-in screen](docs/screenshots/login.png)
 
 ## 1. Project Overview
 
@@ -193,7 +201,7 @@ Evaluated against a **verified 20-question benchmark** ([questions.json](backend
 
 ### Prerequisites
 - Python **3.11 or 3.12**
-- Node.js **18+** & npm
+- Node.js **22+** & npm
 - A Google Gemini API key (`GEMINI_API_KEY`) for live answer synthesis
 
 ### Backend
@@ -211,7 +219,7 @@ export EMBEDDING_BACKEND=onnx
 pytest
 
 # Start FastAPI server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### Frontend
@@ -243,6 +251,8 @@ Open `http://localhost:5173`.
 ---
 
 ## 14. API Documentation
+
+In private mode include an Authorization bearer header from Supabase for application routes. Health and readiness remain public. GET /api/account returns the verified user ID.
 
 Interactive OpenAPI/Swagger docs are available at `/docs` on the running backend. All routes are served under `/api` (and `/api/v1` for backward compatibility):
 
@@ -280,7 +290,7 @@ The included Render Blueprint requests paid Starter compute and a 5 GB disk. Rev
 
 For an existing service, **save original PDFs before restarting or changing plans**. A new disk starts empty. Re-upload saved PDFs to rebuild the index. Previous chats are not automatically migrated. Confirm the disk and all three directory variables match render.yaml, then upload a sample, restart and verify its PDF and search results.
 
-For local persistence without Render charges, set GEMINI_API_KEY in your shell and run `docker compose up --build` from the repository root. The backend listens at http://localhost:8000. The named volume stores PDFs, metadata, conversation history and Chroma indexes across container replacements. Avoid `docker compose down -v` because it deletes the volume. Keep separate backups.
+For authenticated local persistence, configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and GEMINI_API_KEY in the root .env and run `docker compose up --build` from the repository root. The backend listens at http://localhost:8000. The named volume stores PDFs, metadata, conversation history and Chroma indexes across container replacements. Avoid `docker compose down -v` because it deletes the volume. Keep separate backups.
 
 The ONNX backend uses ChromaDB 1.5.9 with tokenizers 0.22.2. Run `EMBEDDING_BACKEND=onnx python -m pytest -q` from backend after installing requirements. The restart test uploads a PDF in one process and verifies it in another.
 
@@ -296,13 +306,13 @@ cd PolicyPilot
 3. In Render **Environment Variables**, set:
    - `GEMINI_API_KEY` = your Google Gemini API key
    - `FRONTEND_URL` = your Vercel URL (once created in Step 3, e.g. `https://policypilot.vercel.app`)
-4. Wait for `/api/ready` to return HTTP 200. Index NIST.AI.100-1.pdf under Documents, then run the following from the repository root with the backend environment active. Replace the URL for a different deployment. Omit `--generate` for retrieval only. Generation uses one provider request and may incur costs.
+4. Configure [Google and Supabase](docs/RELEASE.md). Supply a short-lived POLICYPILOT_ACCESS_TOKEN in the shell for authenticated smoke checks. Wait for `/api/ready` to return HTTP 200. Index NIST.AI.100-1.pdf under Documents, then run the following from the repository root with the backend environment active. Replace the URL for a different deployment. Omit `--generate` for retrieval only. Generation uses one provider request and may incur costs.
 
 ```bash
 python backend/scripts/check_nist.py https://policypilot-api-9rna.onrender.com/api --generate
 ```
 
-For a fresh Linux Python 3.12 ONNX lock, run `uv pip compile requirements-onnx.in --no-header -o requirements-onnx.lock` in backend. The Docker image and CI use this lock. The optional PyTorch backend requires the separate requirements.txt installation. Keep one backend worker for the file-based stores. Search fallback results appear only in the current chat view.
+For a fresh Linux Python 3.12 ONNX lock, run `uv pip compile requirements-onnx.in --no-header -o requirements-onnx.lock` in backend. The Docker image and CI use this lock. The optional PyTorch backend requires the separate requirements.txt installation. Keep one backend worker for the file-based stores. Source-search turns are saved with their citations when a session ID is provided.
 
 ### Step 3: Deploy Frontend on Vercel
 1. Log in to [Vercel](https://vercel.com/) → **Add New Project** → import the repository.
@@ -329,4 +339,4 @@ Local browser captures with the included NIST PDF. The source search example run
 - **OCR Pipeline Fallback:** Integrate Tesseract or cloud Document AI for scanned image-only PDFs currently flagged with `422 OCR_REQUIRED`.
 - **Cross-Encoder Reranking:** Add a lightweight cross-encoder reranker (e.g., `ms-marco-MiniLM-L-6-v2`) atop RRF candidate pools for even sharper Rank-1 precision.
 - **SSE Token Streaming:** Stream Gemini answer tokens over Server-Sent Events followed by a final verified-citation event.
-- **User Authentication & Multi-Tenant Workspaces:** Add JWT/OAuth workspace isolation for multi-team enterprise deployments.
+- **Team workspaces** Add organization roles and controlled sharing across accounts.

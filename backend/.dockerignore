@@ -11,3 +11,5 @@ data/uploads/
 data/documents_registry.json
 data/conversation_sessions.json
 tests/
+
+data/users/

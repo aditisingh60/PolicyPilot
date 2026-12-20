@@ -100,6 +100,7 @@ class AnswerGeneratorService:
             document_ids=request.document_ids,
             user_question=request.question,
             assistant_answer=validated.answer,
+            citations=validated.citations,
         )
 
         latency_ms = round((time.perf_counter() - started) * 1000.0, 2)

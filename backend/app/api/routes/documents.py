@@ -2,7 +2,6 @@
 
 import gc
 import hashlib
-import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,7 +12,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 import pymupdf
 
-from app.core.config import BACKEND_ROOT, Settings, get_settings
+from app.core.config import BACKEND_ROOT, Settings
+from app.core.privacy import workspace
+from app.models.query import Citation
+from app.services.conversation_memory import ConversationMemoryService
 from app.core.exceptions import (
     DuplicateDocumentError,
     ResourceNotFoundError,
@@ -43,6 +45,7 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 class RetrieveRequest(BaseModel):
     """Request payload for semantic, filtered, or hybrid chunk retrieval testing."""
 
+    session_id: Optional[str] = Field(default=None, max_length=128)
     query: str = Field(..., min_length=2, max_length=1500)
     top_k: int = Field(default=5, ge=1, le=20)
     document_ids: Optional[List[str]] = None
@@ -74,18 +77,13 @@ class DocumentStatusResponse(BaseModel):
     uploaded_at: Optional[datetime] = None
 
 
-def _slugify_stem(filename: str) -> str:
-    stem = Path(filename).stem.lower()
-    cleaned = re.sub(r"[^a-z0-9_-]+", "-", stem).strip("-")
-    return cleaned or "policy-doc"
-
 
 @router.get(
     "",
     response_model=DocumentListResponse,
     summary="List uploaded, indexed, and reference policy PDFs",
 )
-def list_documents(settings: Settings = Depends(get_settings)) -> DocumentListResponse:
+def list_documents(settings: Settings = Depends(workspace)) -> DocumentListResponse:
     """List persisted uploaded documents plus reference PDFs in the data directory."""
     registry = DocumentRegistry(settings)
     registered = registry.list_all()
@@ -134,7 +132,7 @@ def list_documents(settings: Settings = Depends(get_settings)) -> DocumentListRe
 async def upload_document(
     file: UploadFile = File(...),
     strategy: ChunkingStrategy = Form(default=ChunkingStrategy.SECTION_AWARE),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> DocumentUploadResponse:
     """Validate and ingest a policy PDF into persistent ChromaDB vector storage."""
     original_name = Path(file.filename or "").name
@@ -145,7 +143,7 @@ async def upload_document(
         )
 
     max_bytes = settings.max_upload_size_mb * 1024 * 1024
-    raw_bytes = await file.read()
+    raw_bytes = await file.read(max_bytes + 1)
     if len(raw_bytes) == 0:
         raise ValidationDomainError(
             f"Uploaded PDF '{original_name}' is empty (0 bytes).",
@@ -170,10 +168,11 @@ async def upload_document(
                 existing_document_id=existing.document_id,
             )
 
-    document_id = f"{_slugify_stem(original_name)}-{uuid.uuid4().hex[:8]}"
+    document_id = f"pdf-{uuid.uuid4().hex}"
     upload_dir = ensure_directory(Path(settings.upload_directory))
     saved_path = upload_dir / f"{document_id}.pdf"
     saved_path.write_bytes(raw_bytes)
+    saved_path.chmod(0o600)
 
     extractor = PDFExtractorService(settings)
     try:
@@ -241,7 +240,7 @@ async def upload_document(
 )
 def get_document_file(
     document_id: str,
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> FileResponse:
     """Serve the PDF file from uploads or reference data directory."""
     upload_path = Path(settings.upload_directory) / f"{document_id}.pdf"
@@ -259,7 +258,7 @@ def get_document_file(
         path=str(target),
         media_type="application/pdf",
         filename=download_name,
-        headers={"Content-Disposition": f'inline; filename="{download_name}"'},
+        content_disposition_type="inline",
     )
 
 
@@ -271,7 +270,7 @@ def get_document_file(
 def index_existing_document(
     document_id: str,
     strategy: ChunkingStrategy = Query(default=ChunkingStrategy.SECTION_AWARE),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> DocumentUploadResponse:
     """Extract, chunk, embed, and index an existing PDF (e.g., NIST.AI.100-1) into ChromaDB."""
     upload_path = Path(settings.upload_directory) / f"{document_id}.pdf"
@@ -334,7 +333,7 @@ def index_existing_document(
 )
 def get_document_status(
     document_id: str,
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> DocumentStatusResponse:
     """Return persisted metadata and live ChromaDB vector count for document_id."""
     registry = DocumentRegistry(settings)
@@ -380,14 +379,12 @@ def get_document_status(
 )
 def get_document_chunks(
     document_id: str,
-    collection_name: Optional[str] = Query(default=None),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> List[DocumentChunk]:
     """Return all indexed chunks and metadata belonging to document_id."""
     vector_store = VectorStoreService(settings)
     chunks = vector_store.get_document_chunks(
         document_id=document_id,
-        collection_name=collection_name,
     )
     if not chunks:
         registry = DocumentRegistry(settings)
@@ -403,7 +400,7 @@ def get_document_chunks(
 )
 def retrieve_policy_chunks(
     request: RetrieveRequest,
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> RetrieveResponse:
     """Embed a query and retrieve matching chunks with citation metadata."""
     retriever = RetrieverService(settings=settings)
@@ -416,6 +413,19 @@ def retrieve_policy_chunks(
         section_filter=request.section_filter,
         page_numbers=request.page_numbers,
     )
+    if request.session_id:
+        sources = [Citation(
+            document_id=r.chunk.document_id, document_name=r.chunk.document_name,
+            page_number=r.chunk.page_number, section=r.chunk.section_heading,
+            paragraph_number=r.chunk.paragraph_number, chunk_id=r.chunk.chunk_id,
+            source_text=r.chunk.original_text, relevance_score=r.similarity_score,
+        ) for r in results]
+        ConversationMemoryService(settings).append_exchange(
+            session_id=request.session_id, document_ids=request.document_ids,
+            user_question=request.query, citations=sources, search_only=True,
+            assistant_answer="Source search only. Open a passage to inspect the original PDF."
+            if sources else "No matching passages were found.",
+        )
     return RetrieveResponse(
         query=request.query,
         retrieval_mode=request.retrieval_mode,
@@ -431,8 +441,7 @@ def retrieve_policy_chunks(
 )
 def delete_document(
     document_id: str,
-    collection_name: Optional[str] = Query(default=None),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = Depends(workspace),
 ) -> DocumentDeleteResponse:
     """Remove a document's vectors from ChromaDB, delete uploaded PDF, and unregister metadata."""
     registry = DocumentRegistry(settings)
@@ -440,7 +449,6 @@ def delete_document(
 
     deleted_vectors = vector_store.delete_document(
         document_id=document_id,
-        collection_name=collection_name,
     )
     removed_record = registry.delete(document_id)
 

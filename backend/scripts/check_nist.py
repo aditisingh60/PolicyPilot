@@ -1,5 +1,6 @@
 """Check the indexed public NIST sample. Use --generate to request one Gemini answer."""
 import argparse
+import os
 import httpx
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -15,7 +16,11 @@ def contains_functions(text):
     return all(term in text.upper() for term in terms)
 
 
-with httpx.Client(base_url=args.base.rstrip("/") + "/", timeout=120) as client:
+token = os.environ.get("POLICYPILOT_ACCESS_TOKEN")
+if token and not args.base.startswith("https://"):
+    raise SystemExit("Use the trusted HTTPS backend URL with an access token.")
+headers = {"Authorization": "Bearer " + token} if token else {}
+with httpx.Client(base_url=args.base.rstrip("/") + "/", headers=headers, timeout=120) as client:
     hits = client.post("documents/retrieve", json=dict(scope, query=question, top_k=5))
     hits.raise_for_status()
     chunks = [item["chunk"] for item in hits.json()["results"]]

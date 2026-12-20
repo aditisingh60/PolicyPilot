@@ -151,9 +151,24 @@ export function PdfCitationModal({
     [target, highlightPhrases]
   );
 
-  if (!target) return null;
+  const [pdf, setPdf] = useState<{ id: string; url: string } | null>(null);
+  useEffect(() => {
+    setPdf(null);
+    if (!resolvedDocId) return;
+    const controller = new AbortController();
+    let url = "";
+    void policyApi.pdf(resolvedDocId, controller.signal).then(blob => {
+      if (controller.signal.aborted) return;
+      url = URL.createObjectURL(blob);
+      setPdf({ id: resolvedDocId, url });
+    }).catch(() => {
+      if (!controller.signal.aborted) setLoadError("Unable to open this PDF. Check your session.");
+    });
+    return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
+  }, [resolvedDocId]);
 
-  const pdfUrl = policyApi.getDocumentFileUrl(resolvedDocId);
+  if (!target) return null;
+  const pdfUrl = pdf?.id === resolvedDocId ? pdf.url : "";
 
   return (
     <div
@@ -236,7 +251,7 @@ export function PdfCitationModal({
             </div>
 
             <a
-              href={`${pdfUrl}#page=${currentPage}`}
+              href={pdfUrl ? `${pdfUrl}#page=${currentPage}` : undefined}
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
@@ -319,7 +334,7 @@ export function PdfCitationModal({
                 <p className="font-semibold">Unable to render PDF</p>
                 <p className="mt-1 text-xs text-slate-600">{loadError}</p>
               </div>
-            ) : (
+            ) : !pdfUrl ? <p className="m-auto">Loading PDF…</p> : (
               <Document
                 file={pdfUrl}
                 onLoadSuccess={({ numPages: loadedPages }) => {

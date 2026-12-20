@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
+from app.core.privacy import install_privacy, requires_login
 from app.core.logging import configure_logging
 from app.utils.file_utils import ensure_directory
 
@@ -39,7 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application = FastAPI(
         title=resolved_settings.app_name,
         version=resolved_settings.app_version,
-        debug=resolved_settings.debug,
+        debug=resolved_settings.debug and not requires_login(resolved_settings),
         description=(
             "Retrieval-Augmented Generation API for strict policy intelligence "
             "with page, section, and paragraph citations."
@@ -48,10 +49,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.state.settings = resolved_settings
 
+    application.dependency_overrides[get_settings] = lambda: resolved_settings
+    install_privacy(application, resolved_settings)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=resolved_settings.resolved_cors_origins,
-        allow_origin_regex=r"^https://policypilot(-[a-z0-9-]+)?\.vercel\.app$",
+        allow_origin_regex=None if requires_login(resolved_settings) else r"^https://policypilot(-[a-z0-9-]+)?\.vercel\.app$",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

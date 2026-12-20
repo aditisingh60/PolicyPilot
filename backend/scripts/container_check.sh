@@ -10,7 +10,7 @@ cleanup() {
 trap cleanup EXIT
 
 start_backend() {
-  container=$(docker run -d -v "$volume:/var/data/policypilot" \
+  container=$(docker run -d -e ENVIRONMENT=development -e LOCAL_DEMO=true -v "$volume:/var/data/policypilot" \
     -e DATA_DIRECTORY=/var/data/policypilot \
     -e UPLOAD_DIRECTORY=/var/data/policypilot/uploads \
     -e CHROMA_PERSIST_DIRECTORY=/var/data/policypilot/chroma "$image")
