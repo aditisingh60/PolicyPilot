@@ -160,12 +160,23 @@ class GeminiLLMService:
         except PolicyPilotError:
             raise
         except Exception as exc:
-            logger.warning("Gemini request failed (status %s)", getattr(exc, "code", "unknown"))
-            raise PolicyPilotError(
-                "AI generation is unavailable. Check provider access and quota.",
-                error_code="LLM_GENERATION_ERROR",
-                details={"model": self.model_name},
-            ) from exc
+            status = getattr(exc, "code", None)
+            message = str(exc).lower()
+            if status == 429:
+                reason = "Gemini quota or rate limit reached. Check your Google AI Studio quota and billing, or retry later."
+                code = "LLM_QUOTA"
+            elif status in (401, 403) or "api_key_invalid" in message or "api key not valid" in message:
+                reason = "Gemini rejected the API key or its permissions. Update GEMINI_API_KEY on Render and redeploy."
+                code = "LLM_AUTH"
+            elif status == 404:
+                reason = "Gemini model is unavailable. Check GEMINI_MODEL on Render."
+                code = "LLM_MODEL"
+            else:
+                reason = "Gemini could not generate an answer. Check Render logs and Gemini configuration."
+                code = "LLM_GENERATION_ERROR"
+            logger.warning("Gemini request failed (status %s, category %s)", status or "unknown", code)
+            raise PolicyPilotError(reason, status_code=503, error_code=code,
+                                   details={"model": self.model_name}) from exc
 
     @staticmethod
     def build_user_prompt(

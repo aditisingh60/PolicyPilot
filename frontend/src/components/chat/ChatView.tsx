@@ -120,12 +120,14 @@ export function ChatView({
         retrieval_mode: retrievalMode,
       };
       let response;
+      let generationIssue = "Connect Gemini in the backend environment to generate answers.";
       if (geminiConfigured) {
         try {
           response = await policyApi.chat(request);
         } catch (error) {
           if (!(error instanceof ApiClientError) ||
-              !["LLM_GENERATION_ERROR", "GEMINI_API_KEY_MISSING", "LLM_EMPTY_RESPONSE", "LLM_INVALID_JSON"].includes(error.code)) throw error;
+              !["LLM_GENERATION_ERROR", "GEMINI_API_KEY_MISSING", "LLM_EMPTY_RESPONSE", "LLM_INVALID_JSON", "LLM_QUOTA", "LLM_AUTH", "LLM_MODEL"].includes(error.code)) throw error;
+          generationIssue = error.message;
         }
       }
       if (!response) {
@@ -140,8 +142,8 @@ export function ChatView({
         const item: ChatMessageItem = {
           id: `sources-${Date.now()}`, role: "assistant", searchOnly: true, citations,
           content: citations.length
-            ? "AI answers are unavailable. These search results may help. Open a passage to check the original PDF."
-            : "AI answers are unavailable. No matching passages were found in the selected documents.",
+            ? `${generationIssue} Open a passage to check the original PDF.`
+            : `${generationIssue} No matching passages were found in the selected documents.`,
         };
         onMessagesChange((prev) => [...prev, item]);
         return;
