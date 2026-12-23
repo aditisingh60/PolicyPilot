@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import App from "./App";
 import { auth, localDemo, setToken } from "./auth";
-import { policyApi } from "./api/client";
+import { ApiClientError, policyApi } from "./api/client";
 import { LandingPage } from "./components/landing/LandingPage";
 
 export function AccountGate() {
@@ -10,6 +10,7 @@ export function AccountGate() {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(Boolean(auth));
   const [showUnavailable, setShowUnavailable] = useState(false);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!auth) return;
     let revision = 0;
@@ -23,19 +24,40 @@ export function AccountGate() {
       }
       setAccount(old => old === session.user.id ? old : "");
       setPending(true);
-      void policyApi.account().then(({ user_id }) => {
-        if (current !== revision) return;
-        if (user_id !== session.user.id) throw new Error();
-        setAccount(user_id);
-        setMessage("");
-      }).catch(() => {
-        if (current !== revision) return;
-        setAccount("");
-        setMessage("Private access could not be verified. Check the API connection and sign in again.");
-      }).finally(() => { if (current === revision) setPending(false); });
+      async function verifyAccount() {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          if (current !== revision) return;
+          try {
+            const { user_id } = await policyApi.account();
+            if (current !== revision) return;
+            if (user_id !== session!.user.id) {
+              setMessage("Your session could not be matched. Sign out and sign in again.");
+              setAccount("");
+              return;
+            }
+            setAccount(user_id);
+            setMessage("");
+            return;
+          } catch (error) {
+            if (current !== revision) return;
+            const transient = !(error instanceof ApiClientError) ||
+              error.status >= 500 || error.status === 429;
+            if (transient && attempt < 3) {
+              await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+              continue;
+            }
+            setAccount("");
+            setMessage(error instanceof ApiClientError && error.status === 401
+              ? "Your session could not be verified. Sign out and sign in again."
+              : "The API could not verify your session. Please retry.");
+            return;
+          }
+        }
+      }
+      void verifyAccount().finally(() => { if (current === revision) setPending(false); });
     });
     return () => { revision++; data.subscription.unsubscribe(); setToken(""); };
-  }, []);
+  }, [retry]);
 
   if (localDemo) return <App />;
   if (account) return <App key={account} />;
@@ -77,6 +99,16 @@ export function AccountGate() {
         {pending ? "Checking your session…" : "Continue with Google"}
       </button> : <p className="mt-6 text-sm" role="alert">Google sign-in hasn’t been configured for this deployment.</p>}
       {message && <p role="alert" className="mt-4 text-sm text-rose-700">{message}</p>}
+      {message && <div className="mt-3 flex gap-4 text-sm">
+        <button className="underline" onClick={() => { setMessage(""); setPending(true); setRetry(n => n + 1); }}>Retry verification</button>
+        <button className="underline" onClick={async () => {
+          if (auth) {
+            const { error } = await auth.signOut();
+            if (error) { setMessage("Sign out failed. Please try again."); return; }
+            setMessage(""); setPending(false);
+          }
+        }}>Sign out</button>
+      </div>}
       <p className="mt-6 text-xs leading-5 text-slate-500">AI answers send your question, relevant passages and recent conversation context to Google Gemini. Only upload documents you’re authorized to share.</p>
     </section>
   </main>;
