@@ -3,11 +3,13 @@ import { ShieldCheck } from "lucide-react";
 import App from "./App";
 import { auth, localDemo, setToken } from "./auth";
 import { policyApi } from "./api/client";
+import { LandingPage } from "./components/landing/LandingPage";
 
 export function AccountGate() {
   const [account, setAccount] = useState("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(Boolean(auth));
+  const [showUnavailable, setShowUnavailable] = useState(false);
   useEffect(() => {
     if (!auth) return;
     let revision = 0;
@@ -37,6 +39,20 @@ export function AccountGate() {
 
   if (localDemo) return <App />;
   if (account) return <App key={account} />;
+  if (!auth) return <>
+    <LandingPage
+      apiConnected={false}
+      onStartAsking={() => setShowUnavailable(true)}
+      onOpenEvaluation={() => setShowUnavailable(true)}
+    />
+    {showUnavailable && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-6">
+      <section role="dialog" aria-modal="true" aria-labelledby="access-title" className="w-full max-w-md rounded-3xl bg-white p-8 text-slate-900 shadow-xl">
+        <h2 id="access-title" className="text-2xl font-semibold">Workspace unavailable</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-600">Google sign-in hasn’t been configured for this deployment. The workspace will be available when the site administrator connects sign-in.</p>
+        <button autoFocus onClick={() => setShowUnavailable(false)} className="mt-6 rounded-xl bg-slate-900 px-5 py-2.5 font-medium text-white">Back to PolicyPilot</button>
+      </section>
+    </div>}
+  </>;
 
   async function login() {
     if (!auth) return;
